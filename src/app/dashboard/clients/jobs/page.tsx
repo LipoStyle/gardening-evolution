@@ -1,44 +1,158 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { Suspense, useState } from "react";
+import { Suspense, useState, useEffect, useCallback } from "react";
 import DashboardHeader from "@/app/dashboard/components/DashboardHeader/DashboardHeader";
-import { MOCK_CLIENTS, PropertyTask } from "@/data/clients";
+import { supabase } from "@/lib/supabaseClient";
 import "../Clients.css";
 import "./Jobs.css";
+
+interface JobTask {
+  id: string;
+  client_id: string;
+  text: string;
+  created_at?: string;
+}
+
+interface ClientSummary {
+  id: string;
+  name: string;
+  surname: string;
+}
 
 function JobsPageContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const clientId = searchParams.get("id");
 
-  const client = MOCK_CLIENTS.find((c) => c.id === clientId) || MOCK_CLIENTS[0];
-
-  const [tasks, setTasks] = useState<PropertyTask[]>(
-    client?.generalTasks || [],
-  );
+  const [client, setClient] = useState<ClientSummary | null>(null);
+  const [tasks, setTasks] = useState<JobTask[]>([]);
   const [taskText, setTaskText] = useState("");
+  const [loading, setLoading] = useState<boolean>(true);
+  const [adding, setAdding] = useState<boolean>(false);
 
-  const handleAddTask = (e: React.FormEvent) => {
+  const fetchJobs = useCallback(async (cId: string) => {
+    const { data, error } = await supabase
+      .from("client_jobs")
+      .select("*")
+      .eq("client_id", cId)
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      console.error("Error fetching jobs:", error.message);
+      return [];
+    }
+
+    return data || [];
+  }, []);
+
+  useEffect(() => {
+    async function loadData() {
+      if (!clientId) {
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+
+      // 1. Fetch Client Info
+      const { data: clientData, error: clientErr } = await supabase
+        .from("clients")
+        .select("id, name, surname")
+        .eq("id", clientId)
+        .single();
+
+      if (clientErr || !clientData) {
+        console.error("Error fetching client details:", clientErr?.message);
+        setLoading(false);
+        return;
+      }
+
+      setClient(clientData);
+
+      // 2. Fetch Pending Jobs
+      const clientJobs = await fetchJobs(clientId);
+      setTasks(clientJobs);
+
+      setLoading(false);
+    }
+
+    loadData();
+  }, [clientId, fetchJobs]);
+
+  const handleAddTask = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!taskText.trim()) return;
+    if (!taskText.trim() || !clientId) return;
 
-    const newTask: PropertyTask = {
-      id: `task-${Date.now()}`,
-      text: taskText.trim(),
-    };
+    setAdding(true);
 
-    const updated = [...tasks, newTask];
-    setTasks(updated);
-    if (client) client.generalTasks = updated;
-    setTaskText("");
+    const { data: inserted, error } = await supabase
+      .from("client_jobs")
+      .insert([
+        {
+          client_id: clientId,
+          text: taskText.trim(),
+        },
+      ])
+      .select();
+
+    setAdding(false);
+
+    if (error) {
+      console.error("Error adding job:", error.message);
+      alert(`Failed to save job: ${error.message}`);
+      return;
+    }
+
+    if (inserted && inserted.length > 0) {
+      setTasks((prev) => [inserted[0], ...prev]);
+      setTaskText("");
+    }
   };
 
-  const handleCompleteTask = (taskId: string) => {
-    const updated = tasks.filter((t) => t.id !== taskId);
-    setTasks(updated);
-    if (client) client.generalTasks = updated;
+  const handleCompleteTask = async (taskId: string) => {
+    const { error } = await supabase
+      .from("client_jobs")
+      .delete()
+      .eq("id", taskId);
+
+    if (error) {
+      console.error("Error marking task complete:", error.message);
+      alert("Failed to complete task.");
+      return;
+    }
+
+    setTasks((prev) => prev.filter((t) => t.id !== taskId));
   };
+
+  if (loading) {
+    return (
+      <div className="clients-container">
+        <DashboardHeader />
+        <main className="clients-main jobs-page-wrapper">
+          <p className="jobs-empty-text">Loading jobs...</p>
+        </main>
+      </div>
+    );
+  }
+
+  if (!clientId || !client) {
+    return (
+      <div className="clients-container">
+        <DashboardHeader />
+        <main className="clients-main jobs-page-wrapper">
+          <p>Client records not found.</p>
+          <button
+            className="btn-clients-action btn-clients-back"
+            onClick={() => router.push("/dashboard/clients")}
+            style={{ marginTop: "1rem" }}
+          >
+            ← Back to Clients
+          </button>
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="clients-container">
@@ -47,12 +161,14 @@ function JobsPageContent() {
         <div className="clients-header-section">
           <button
             className="btn-clients-action btn-clients-back"
-            onClick={() => router.back()}
+            onClick={() =>
+              router.push(`/dashboard/clients/detail?id=${client.id}`)
+            }
           >
             ← Back to Client
           </button>
           <h1 className="clients-title">
-            📌 Pending Property Jobs: {client?.name} {client?.surname}
+            📌 Pending Property Jobs: {client.name} {client.surname}
           </h1>
         </div>
 
@@ -67,8 +183,8 @@ function JobsPageContent() {
               className="jobs-input"
               required
             />
-            <button type="submit" className="jobs-btn-submit">
-              + Add Job
+            <button type="submit" disabled={adding} className="jobs-btn-submit">
+              {adding ? "Adding..." : "+ Add Job"}
             </button>
           </form>
         </div>

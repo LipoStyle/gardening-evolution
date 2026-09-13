@@ -2,13 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { MOCK_CLIENTS } from "@/data/clients";
+import { supabase } from "@/lib/supabaseClient";
 import "./CreateClient.css";
 
 const DAYS_OF_WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
 export default function CreateClientPage() {
   const router = useRouter();
+  const [submitting, setSubmitting] = useState(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -30,24 +31,31 @@ export default function CreateClientPage() {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setSubmitting(true);
 
-    const newClient = {
-      id: String(Date.now()),
+    const newClientPayload = {
       name: formData.name,
       surname: formData.surname,
       gender: formData.gender,
       mobile: formData.mobile,
       city: formData.city,
       subscription: Number(formData.subscription) || 0,
-      maxVisits: Number(formData.maxVisits) || 4,
-      preferredDays: formData.preferredDays,
-      payments: [],
-      visits: [],
+      max_visits: Number(formData.maxVisits) || 4,
+      preferred_days: formData.preferredDays,
     };
 
-    MOCK_CLIENTS.push(newClient);
+    const { error } = await supabase.from("clients").insert([newClientPayload]);
+
+    setSubmitting(false);
+
+    if (error) {
+      console.error("Error creating client:", error.message);
+      alert("Failed to create client. Please try again.");
+      return;
+    }
+
     router.push("/dashboard/clients");
   };
 
@@ -179,12 +187,13 @@ export default function CreateClientPage() {
             <button
               type="button"
               className="btn-cancel"
+              disabled={submitting}
               onClick={() => router.back()}
             >
               Cancel
             </button>
-            <button type="submit" className="btn-primary">
-              Save Client
+            <button type="submit" className="btn-primary" disabled={submitting}>
+              {submitting ? "Saving..." : "Save Client"}
             </button>
           </div>
         </form>

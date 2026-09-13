@@ -2,7 +2,7 @@
 
 import { useSearchParams, useRouter } from "next/navigation";
 import { Suspense, useState, useEffect } from "react";
-import { MOCK_CLIENTS } from "@/data/clients";
+import { supabase } from "@/lib/supabaseClient";
 import "./EditClient.css";
 
 const DAYS_OF_WEEK = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
@@ -11,6 +11,9 @@ function EditClientContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const clientId = searchParams.get("id");
+
+  const [loading, setLoading] = useState<boolean>(true);
+  const [submitting, setSubmitting] = useState<boolean>(false);
 
   const [formData, setFormData] = useState({
     name: "",
@@ -24,19 +27,37 @@ function EditClientContent() {
   });
 
   useEffect(() => {
-    const foundClient = MOCK_CLIENTS.find((c) => c.id === clientId);
-    if (foundClient) {
-      setFormData({
-        name: foundClient.name || "",
-        surname: foundClient.surname || "",
-        gender: foundClient.gender || "male",
-        mobile: foundClient.mobile || "",
-        city: foundClient.city || "",
-        subscription: String(foundClient.subscription || ""),
-        maxVisits: foundClient.maxVisits || 4,
-        preferredDays: foundClient.preferredDays || [],
-      });
+    async function fetchClient() {
+      if (!clientId) {
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      const { data, error } = await supabase
+        .from("clients")
+        .select("*")
+        .eq("id", clientId)
+        .single();
+
+      if (error || !data) {
+        console.error("Error fetching client to edit:", error?.message);
+      } else {
+        setFormData({
+          name: data.name || "",
+          surname: data.surname || "",
+          gender: data.gender || "male",
+          mobile: data.mobile || "",
+          city: data.city || "",
+          subscription: String(data.subscription ?? ""),
+          maxVisits: data.max_visits ?? 4,
+          preferredDays: data.preferred_days || [],
+        });
+      }
+      setLoading(false);
     }
+
+    fetchClient();
   }, [clientId]);
 
   const toggleDay = (day: string) => {
@@ -48,28 +69,63 @@ function EditClientContent() {
     }));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    const targetIndex = MOCK_CLIENTS.findIndex((c) => c.id === clientId);
-    if (targetIndex !== -1) {
-      MOCK_CLIENTS[targetIndex] = {
-        ...MOCK_CLIENTS[targetIndex],
-        name: formData.name,
-        surname: formData.surname,
-        gender: formData.gender,
-        mobile: formData.mobile,
-        city: formData.city,
-        subscription: Number(formData.subscription) || 0,
-        maxVisits: Number(formData.maxVisits) || 4,
-        preferredDays: formData.preferredDays,
-      };
+    if (!clientId) return;
+
+    setSubmitting(true);
+
+    const updatePayload = {
+      name: formData.name,
+      surname: formData.surname,
+      gender: formData.gender,
+      mobile: formData.mobile,
+      city: formData.city,
+      subscription: Number(formData.subscription) || 0,
+      max_visits: Number(formData.maxVisits) || 4,
+      preferred_days: formData.preferredDays,
+    };
+
+    const { error } = await supabase
+      .from("clients")
+      .update(updatePayload)
+      .eq("id", clientId);
+
+    setSubmitting(false);
+
+    if (error) {
+      console.error("Error updating client:", error.message);
+      alert("Failed to update client properties. Please try again.");
+      return;
     }
 
-    router.push(
-      `/dashboard/clients/detail?name=${encodeURIComponent(formData.name)}`,
-    );
+    router.push(`/dashboard/clients/detail?id=${clientId}`);
   };
+
+  if (loading) {
+    return (
+      <div className="edit-client-container" style={{ padding: "2rem" }}>
+        <p>Loading client data...</p>
+      </div>
+    );
+  }
+
+  if (!clientId) {
+    return (
+      <div className="edit-client-container" style={{ padding: "2rem" }}>
+        <p>No client specified to edit.</p>
+        <button
+          type="button"
+          className="btn-back-directory"
+          onClick={() => router.push("/dashboard/clients")}
+          style={{ marginTop: "1rem" }}
+        >
+          ← Back to Directory
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="edit-client-container">
@@ -199,12 +255,13 @@ function EditClientContent() {
             <button
               type="button"
               className="btn-cancel"
+              disabled={submitting}
               onClick={() => router.back()}
             >
               Cancel
             </button>
-            <button type="submit" className="btn-primary">
-              Update Client
+            <button type="submit" className="btn-primary" disabled={submitting}>
+              {submitting ? "Saving..." : "Update Client"}
             </button>
           </div>
         </form>

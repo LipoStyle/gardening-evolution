@@ -1,108 +1,202 @@
 "use client";
 
 import { useSearchParams, useRouter } from "next/navigation";
-import { Suspense, useState, useEffect } from "react";
-import { MOCK_CLIENTS, PaymentRecord, Client } from "@/data/clients";
+import { Suspense, useState, useEffect, useCallback } from "react";
+import { supabase } from "@/lib/supabaseClient";
 import "./Payments.css";
 
-function ensureUpToDatePayments(
-  existingPayments: PaymentRecord[] = [],
-): PaymentRecord[] {
-  const updatedPayments = [...existingPayments];
-  const today = new Date();
-  const currentYear = today.getFullYear();
-  const currentMonth = today.getMonth(); // 0 = Jan, 8 = Sep, 9 = Oct
-
-  const monthNames = [
-    "January",
-    "February",
-    "March",
-    "April",
-    "May",
-    "June",
-    "July",
-    "August",
-    "September",
-    "October",
-    "November",
-    "December",
-  ];
-
-  const getMonthIndex = (year: number, monthIdx: number) =>
-    year * 12 + monthIdx;
-  const currentTotalMonths = getMonthIndex(currentYear, currentMonth);
-
-  const recordedMonthIndices = new Set(
-    updatedPayments.map((p) => {
-      const parts = p.month.split(" ");
-      const mIdx = monthNames.indexOf(parts[0]);
-      const y = parseInt(parts[1], 10);
-      return getMonthIndex(y, mIdx);
-    }),
-  );
-
-  let latestRecorded = currentTotalMonths;
-  if (recordedMonthIndices.size > 0) {
-    latestRecorded = Math.max(...Array.from(recordedMonthIndices));
-  }
-
-  for (let m = latestRecorded; m <= currentTotalMonths; m++) {
-    if (!recordedMonthIndices.has(m)) {
-      const year = Math.floor(m / 12);
-      const monthIdx = m % 12;
-      const monthLabel = `${monthNames[monthIdx]} ${year}`;
-
-      updatedPayments.unshift({
-        month: monthLabel,
-        paid: false,
-      });
-    }
-  }
-
-  return updatedPayments;
+interface PaymentRow {
+  id?: string;
+  client_id: string;
+  month: string;
+  paid: boolean;
+  payment_date?: string | null;
 }
 
-function PaymentsContent() {
+interface ClientSummary {
+  id: string;
+  name: string;
+  surname: string;
+}
+
+const MONTH_NAMES = [
+  "January",
+  "February",
+  "March",
+  "April",
+  "May",
+  "June",
+  "July",
+  "August",
+  "September",
+  "October",
+  "November",
+  "December",
+];
+
+export function PaymentsContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const clientId = searchParams.get("id");
 
-  const [client, setClient] = useState<Client | null>(null);
+  const [client, setClient] = useState<ClientSummary | null>(null);
+  const [payments, setPayments] = useState<PaymentRow[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+
+  const syncAndFetchPayments = useCallback(async (cId: string) => {
+    // 1. Fetch existing payments from Supabase
+    const { data: existingRecords, error } = await supabase
+      .from("client_payments")
+      .select("*")
+      .eq("client_id", cId);
+
+    if (error) {
+      console.error("Error fetching client payments:", error.message);
+      return [];
+    }
+
+    let currentPayments: PaymentRow[] = existingRecords || [];
+
+    // Filter out potential duplicates already stored in DB by month name
+    const uniqueMap = new Map<string, PaymentRow>();
+    currentPayments.forEach((p) => {
+      const key = p.month.toLowerCase().trim();
+      // Keep paid record if duplicate exists
+      if (!uniqueMap.has(key) || p.paid) {
+        uniqueMap.set(key, p);
+      }
+    });
+    currentPayments = Array.from(uniqueMap.values());
+
+    // 2. Ensure current month record exists
+    const today = new Date();
+    const currentYear = today.getFullYear();
+    const currentMonthIdx = today.getMonth();
+    const currentMonthLabel = `${MONTH_NAMES[currentMonthIdx]} ${currentYear}`;
+
+    const existsCurrentMonth = currentPayments.some(
+      (p) =>
+        p.month.toLowerCase().trim() === currentMonthLabel.toLowerCase().trim(),
+    );
+
+    if (!existsCurrentMonth) {
+      const newPayment = {
+        client_id: cId,
+        month: currentMonthLabel,
+        paid: false,
+      };
+
+      const { data: inserted, error: insertError } = await supabase
+        .from("client_payments")
+        .upsert(newPayment, { onConflict: "client_id,month" })
+        .select();
+
+      if (!insertError && inserted && inserted.length > 0) {
+        currentPayments.push(inserted[0]);
+      }
+    }
+
+    // Sort descending by month/year
+    currentPayments.sort((a, b) => {
+      const parseDate = (mStr: string) => {
+        const [m, y] = mStr.split(" ");
+        return new Date(parseInt(y, 10), MONTH_NAMES.indexOf(m)).getTime();
+      };
+      return parseDate(b.month) - parseDate(a.month);
+    });
+
+    return currentPayments;
+  }, []);
 
   useEffect(() => {
-    const foundClient = MOCK_CLIENTS.find((c) => c.id === clientId);
-    if (foundClient) {
-      const autoUpdatedPayments = ensureUpToDatePayments(
-        foundClient.payments || [],
-      );
-      foundClient.payments = autoUpdatedPayments;
-      setClient({ ...foundClient, payments: autoUpdatedPayments });
-    }
-  }, [clientId]);
+    async function loadData() {
+      if (!clientId) {
+        setLoading(false);
+        return;
+      }
 
-  const handleMarkAsPaid = (indexToUpdate: number) => {
-    if (!client || !client.payments) return;
+      setLoading(true);
+
+      const { data: clientData, error: clientErr } = await supabase
+        .from("clients")
+        .select("id, name, surname")
+        .eq("id", clientId)
+        .single();
+
+      if (clientErr || !clientData) {
+        console.error("Error loading client info:", clientErr?.message);
+        setLoading(false);
+        return;
+      }
+
+      setClient(clientData);
+
+      const paymentList = await syncAndFetchPayments(clientId);
+      setPayments(paymentList);
+      setLoading(false);
+    }
+
+    loadData();
+  }, [clientId, syncAndFetchPayments]);
+
+  const handleMarkAsPaid = async (paymentRecord: PaymentRow) => {
+    if (!paymentRecord.id) return;
+
+    setUpdatingId(paymentRecord.id);
 
     const today = new Date();
     const formattedDate = `${String(today.getDate()).padStart(2, "0")}/${String(
       today.getMonth() + 1,
     ).padStart(2, "0")}/${String(today.getFullYear()).slice(-2)}`;
 
-    const updatedPayments = [...client.payments];
-    updatedPayments[indexToUpdate] = {
-      ...updatedPayments[indexToUpdate],
-      paid: true,
-      paymentDate: formattedDate,
-    };
+    const { error } = await supabase
+      .from("client_payments")
+      .update({
+        paid: true,
+        payment_date: formattedDate,
+      })
+      .eq("id", paymentRecord.id);
 
-    const updatedClient = { ...client, payments: updatedPayments };
-    setClient(updatedClient);
+    setUpdatingId(null);
 
-    const targetIndex = MOCK_CLIENTS.findIndex((c) => c.id === client.id);
-    if (targetIndex !== -1) {
-      MOCK_CLIENTS[targetIndex].payments = updatedPayments;
+    if (error) {
+      console.error("Error updating payment status:", error.message);
+      alert("Failed to update payment status.");
+      return;
     }
+
+    setPayments((prev) =>
+      prev.map((p) =>
+        p.id === paymentRecord.id
+          ? { ...p, paid: true, payment_date: formattedDate }
+          : p,
+      ),
+    );
   };
+
+  if (loading) {
+    return (
+      <div className="payments-container" style={{ padding: "2rem" }}>
+        <p className="payments-loading">Loading payment history...</p>
+      </div>
+    );
+  }
+
+  if (!clientId || !client) {
+    return (
+      <div className="payments-container" style={{ padding: "2rem" }}>
+        <p>Client payment records not found.</p>
+        <button
+          className="btn-back-minimal"
+          onClick={() => router.push("/dashboard/clients")}
+          style={{ marginTop: "1rem" }}
+        >
+          ← Back to Clients
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="payments-container">
@@ -110,11 +204,7 @@ function PaymentsContent() {
         <button
           className="btn-back-minimal"
           onClick={() =>
-            router.push(
-              `/dashboard/clients/detail?name=${encodeURIComponent(
-                client?.name || "",
-              )}`,
-            )
+            router.push(`/dashboard/clients/detail?id=${client.id}`)
           }
         >
           ← Back
@@ -122,7 +212,7 @@ function PaymentsContent() {
         <div>
           <h1 className="payments-title">Payment History</h1>
           <p className="payments-subtitle">
-            {client?.name} {client?.surname}
+            {client.name} {client.surname}
           </p>
         </div>
       </header>
@@ -131,18 +221,20 @@ function PaymentsContent() {
         <div className="payments-card-panel">
           <h2 className="panel-section-title">Billing History</h2>
 
-          {client?.payments && client.payments.length > 0 ? (
+          {payments.length > 0 ? (
             <div className="payments-list">
-              {client.payments.map((record, idx) => (
+              {payments.map((record) => (
                 <div
-                  key={idx}
-                  className={`payment-row ${record.paid ? "is-paid" : "is-pending"}`}
+                  key={record.id || record.month}
+                  className={`payment-row ${
+                    record.paid ? "is-paid" : "is-pending"
+                  }`}
                 >
                   <div className="payment-row-left">
                     <span className="payment-month-name">{record.month}</span>
                     <span className="payment-date-sub">
                       {record.paid
-                        ? `Paid on ${record.paymentDate}`
+                        ? `Paid on ${record.payment_date || "N/A"}`
                         : "Payment Pending / On Hold"}
                     </span>
                   </div>
@@ -153,9 +245,12 @@ function PaymentsContent() {
                     ) : (
                       <button
                         className="btn-mark-paid"
-                        onClick={() => handleMarkAsPaid(idx)}
+                        disabled={updatingId === record.id}
+                        onClick={() => handleMarkAsPaid(record)}
                       >
-                        Mark as Paid
+                        {updatingId === record.id
+                          ? "Saving..."
+                          : "Mark as Paid"}
                       </button>
                     )}
                   </div>
