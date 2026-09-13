@@ -1,0 +1,113 @@
+.clients-container {
+  min-height: 100vh;
+  background-color: #06120b;
+  color: #f1f5f9;
+}
+
+.clients-main {
+  padding: 2rem;
+}
+
+.clients-header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.clients-title {
+  font-size: 1.875rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.clients-subtitle {
+  color: #8fa396;
+  font-size: 0.95rem;
+}
+
+.clients-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+.clients-container {
+  min-height: 100vh;
+  background-color: #06120b;
+  color: #f1f5f9;
+}
+
+.clients-main {
+  padding: 24px 32px;
+}
+
+/* Header Section Flex Layout */
+.clients-header-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 24px;
+}
+
+.clients-header-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.clients-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.clients-subtitle {
+  margin: 4px 0 0 0;
+  color: #10b981;
+  font-weight: 500;
+  font-size: 0.95rem;
+}
+
+/* Flex Container for Action Buttons */
+.clients-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-clients-action {
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-clients-back {
+  background-color: #122a1b;
+  border: 1px solid #1d462e;
+  color: #94a3b8;
+}
+
+.btn-clients-back:hover {
+  background-color: #1d462e;
+  color: #f8fafc;
+}
+
+.btn-clients-create {
+  background-color: #059669;
+  border: 1px solid #10b981;
+  color: #ffffff;
+}
+
+.btn-clients-create:hover {
+  background-color: #047857;
+}
+
+/* Grid Layout */
+.clients-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 20px;
+}

@@ -1,0 +1,120 @@
+.remedies-page-wrapper {
+  max-width: 800px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.remedies-card-panel {
+  background: rgba(12, 35, 20, 0.6);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 12px;
+  padding: 1.25rem;
+  margin-bottom: 1.5rem;
+}
+
+.remedies-card-title {
+  color: #4ade80;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 0;
+  margin-bottom: 1rem;
+}
+
+.remedies-form {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.remedies-input {
+  flex: 1;
+  padding: 0.6rem;
+  border-radius: 6px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  font-size: 0.9rem;
+}
+
+.remedies-select {
+  padding: 0.6rem;
+  border-radius: 6px;
+  background: #0c2314;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #ffffff;
+  font-size: 0.85rem;
+}
+
+.remedies-btn-add {
+  padding: 0.6rem 1.25rem;
+  border-radius: 6px;
+  background: #22c55e;
+  color: #ffffff;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.remedies-btn-add:hover {
+  background: #16a34a;
+}
+
+.remedies-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.remedies-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 0.85rem 1rem;
+  border-radius: 8px;
+}
+
+.remedies-item-name {
+  color: #e2e8f0;
+  font-size: 0.9rem;
+}
+
+.remedies-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.badge-status {
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.badge-status.owned {
+  background: rgba(34, 197, 94, 0.2);
+  color: #4ade80;
+}
+
+.badge-status.needed {
+  background: rgba(234, 179, 8, 0.2);
+  color: #facc15;
+}
+
+.remedies-btn-delete {
+  background: transparent;
+  border: none;
+  color: #f87171;
+  cursor: pointer;
+  font-size: 1rem;
+  margin-left: 0.5rem;
+  padding: 0.2rem;
+}
+
+.remedies-btn-delete:hover {
+  color: #ef4444;
+}
