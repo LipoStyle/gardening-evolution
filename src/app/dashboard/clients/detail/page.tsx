@@ -147,7 +147,7 @@ function ClientDetailContent() {
 
   if (loading) {
     return (
-      <div className="client-detail-wrapper" style={{ padding: "2rem" }}>
+      <div className="client-detail-wrapper page-content">
         <p>Loading client profile...</p>
       </div>
     );
@@ -155,12 +155,11 @@ function ClientDetailContent() {
 
   if (!client) {
     return (
-      <div className="client-detail-wrapper" style={{ padding: "2rem" }}>
+      <div className="client-detail-wrapper page-content">
         <p>Client not found.</p>
         <button
           className="btn-header btn-back"
           onClick={() => router.push("/dashboard/clients")}
-          style={{ marginTop: "1rem" }}
         >
           ← Back to Clients
         </button>
@@ -235,7 +234,6 @@ function ClientDetailContent() {
           <div
             className="dashboard-card payment-card"
             onClick={() => navigateTo("payments")}
-            style={{ cursor: "pointer" }}
           >
             <div className="payment-card-content">
               <span className="payment-title">Current Month Payment</span>
@@ -253,7 +251,6 @@ function ClientDetailContent() {
           <div
             className="dashboard-card visits-card"
             onClick={() => navigateTo("visits")}
-            style={{ cursor: "pointer" }}
           >
             <div className="visits-card-content">
               <div className="visits-card-header">
@@ -275,7 +272,6 @@ function ClientDetailContent() {
           <div
             className="dashboard-card"
             onClick={() => navigateTo("jobs")}
-            style={{ cursor: "pointer" }}
           >
             <span>📌 pending jobs that need to be done in this property</span>
           </div>
@@ -284,7 +280,6 @@ function ClientDetailContent() {
           <div
             className="dashboard-card"
             onClick={() => navigateTo("remedies")}
-            style={{ cursor: "pointer" }}
           >
             <span>🧪 all remedies that this property owns or need</span>
           </div>
@@ -293,7 +288,6 @@ function ClientDetailContent() {
           <div
             className="dashboard-card"
             onClick={() => navigateTo("tools")}
-            style={{ cursor: "pointer" }}
           >
             <span>🛠️ all tools that this property owns or need</span>
           </div>
@@ -302,7 +296,6 @@ function ClientDetailContent() {
           <div
             className="dashboard-card"
             onClick={() => navigateTo("plants")}
-            style={{ cursor: "pointer" }}
           >
             <span>🌱 all trees or plants that this property owns</span>
           </div>
@@ -311,7 +304,6 @@ function ClientDetailContent() {
           <div
             className="dashboard-card"
             onClick={() => navigateTo("calendar")}
-            style={{ cursor: "pointer" }}
           >
             <span>📅 calendar log of work done on each visit</span>
           </div>
@@ -320,7 +312,6 @@ function ClientDetailContent() {
           <div
             className="dashboard-card"
             onClick={() => navigateTo("media")}
-            style={{ cursor: "pointer" }}
           >
             <span>📷 content of pics or videos</span>
           </div>

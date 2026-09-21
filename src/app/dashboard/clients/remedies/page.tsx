@@ -183,11 +183,10 @@ function RemediesPageContent() {
       <div className="clients-container">
         <DashboardHeader />
         <main className="clients-main remedies-page-wrapper">
-          <p style={{ color: "#f87171" }}>Client not found.</p>
+          <p className="jobs-empty-text">Client not found.</p>
           <button
             className="btn-clients-action btn-clients-back"
             onClick={() => router.push("/dashboard/clients")}
-            style={{ marginTop: "1rem" }}
           >
             ← Back to Clients
           </button>
@@ -258,7 +257,6 @@ function RemediesPageContent() {
                   <span
                     className={`badge-status ${r.status}`}
                     onClick={() => handleToggleStatus(r.id, r.status)}
-                    style={{ cursor: "pointer" }}
                     title="Click to toggle status"
                   >
                     {r.status === "owned" ? "ON SITE" : "TO BUY"}

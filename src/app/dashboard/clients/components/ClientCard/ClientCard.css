@@ -1,141 +1,38 @@
 .client-card {
-  background: rgba(12, 35, 20, 0.45);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 14px;
-  padding: 1.5rem;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 1.25rem;
-  transition: all 0.25s ease;
+  gap: var(--space-5);
+  box-shadow: var(--shadow-sm);
+  transition:
+    transform var(--transition),
+    box-shadow var(--transition),
+    border-color var(--transition);
 }
 
 .client-card:hover {
-  background: rgba(20, 83, 45, 0.4);
-  border-color: rgba(34, 197, 94, 0.4);
-  transform: translateY(-3px);
-  box-shadow:
-    0 10px 25px -5px rgba(0, 0, 0, 0.3),
-    0 0 15px rgba(34, 197, 94, 0.15);
+  border-color: var(--color-slate-blue);
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
 }
 
 .client-header {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: var(--space-3);
+  min-width: 0;
 }
 
-.client-avatar {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  background: rgba(34, 197, 94, 0.15);
-  color: #4ade80;
-  border: 1px solid rgba(34, 197, 94, 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 1.1rem;
-}
-
-.client-name {
-  font-size: 1.1rem;
-  font-weight: 600;
-  color: #ffffff;
-  line-height: 1.2;
-}
-
-.client-city-badge {
-  font-size: 0.75rem;
-  color: #a3b8aa;
-  margin-top: 0.2rem;
-}
-
-.client-details {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  font-size: 0.875rem;
-  color: #8fa396;
-  padding-top: 0.75rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.05);
-}
-
-.client-detail-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.client-detail-label {
-  color: #6b8273;
-  font-size: 0.8rem;
-}
-
-.client-detail-value {
-  color: #e2e8f0;
-  font-weight: 500;
-}
-
-.subscription-tag {
-  color: #4ade80;
-  font-weight: 600;
-  background: rgba(34, 197, 94, 0.1);
-  padding: 0.2rem 0.5rem;
-  border-radius: 6px;
-  border: 1px solid rgba(34, 197, 94, 0.2);
-}
-.client-card-actions {
-  display: flex;
-  gap: 8px;
-  margin-top: 16px;
-  padding-top: 12px;
-  border-top: 1px solid #e5e7eb;
-}
-
-.btn {
-  flex: 1;
-  padding: 6px 12px;
-  border: 1px solid #d1d5db;
-  border-radius: 6px;
-  background-color: #ffffff;
-  font-size: 0.875rem;
-  font-weight: 500;
-  cursor: pointer;
-  transition:
-    background-color 0.2s,
-    border-color 0.2s;
-}
-
-.btn:hover {
-  background-color: #f3f4f6;
-}
-
-.btn-view {
-  color: #2563eb;
-  border-color: #bfdbfe;
-}
-
-.btn-view:hover {
-  background-color: #eff6ff;
-}
-
-.btn-delete {
-  color: #dc2626;
-}
-
-.btn-delete:hover {
-  background-color: #fef2f2;
-}
 .client-avatar-wrapper {
-  width: 48px;
-  height: 48px;
-  border-radius: 50%;
-  border: 2px solid #10b981;
-  background-color: #0b1e13;
+  width: 3rem;
+  height: 3rem;
+  border-radius: var(--radius-full);
+  border: 2px solid var(--color-olive);
+  background: var(--color-surface);
   overflow: hidden;
   flex-shrink: 0;
   display: flex;
@@ -148,5 +45,105 @@
   height: 100%;
   object-fit: cover;
   object-position: top center;
-  border-radius: 50%;
+}
+
+.client-name {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-charcoal);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.client-city-badge {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-muted);
+  margin-top: var(--space-1);
+}
+
+.client-details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.client-detail-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.client-detail-label {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-sm);
+}
+
+.client-detail-value {
+  color: var(--color-charcoal);
+  font-weight: 500;
+  text-align: right;
+}
+
+.subscription-tag {
+  color: var(--color-forest-green);
+  font-weight: 600;
+  background: var(--color-success-bg);
+  padding: 0.15rem var(--space-2);
+  border-radius: var(--radius-sm);
+  border: 1px solid color-mix(in srgb, var(--color-olive) 40%, transparent);
+}
+
+.client-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--color-border);
+}
+
+.btn {
+  flex: 1 1 auto;
+  min-width: 4.5rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  font-size: var(--font-size-sm);
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background var(--transition),
+    border-color var(--transition),
+    color var(--transition);
+}
+
+.btn-view {
+  color: var(--color-slate-blue);
+}
+
+.btn-view:hover {
+  background: color-mix(in srgb, var(--color-periwinkle) 40%, #fff);
+  border-color: var(--color-slate-blue);
+}
+
+.btn-update {
+  color: var(--color-olive);
+}
+
+.btn-update:hover {
+  background: var(--color-success-bg);
+  border-color: var(--color-olive);
+}
+
+.btn-delete {
+  color: var(--color-danger);
+}
+
+.btn-delete:hover {
+  background: var(--color-danger-bg);
+  border-color: color-mix(in srgb, var(--color-danger) 40%, var(--color-border));
 }

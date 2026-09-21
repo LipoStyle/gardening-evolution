@@ -1,138 +1,275 @@
-* {
+:root {
+  /* Botanical palette */
+  --color-ice-blue: #d2d3e0;
+  --color-periwinkle: #b4b5d0;
+  --color-slate-blue: #7e82a1;
+  --color-charcoal: #49494d;
+  --color-forest-green: #3d4c3a;
+  --color-olive: #67734e;
+
+  /* Surfaces */
+  --color-bg: var(--color-ice-blue);
+  --color-bg-subtle: #c5c6d4;
+  --color-surface: #ececf3;
+  --color-surface-elevated: #f6f6fa;
+  --color-surface-muted: color-mix(in srgb, var(--color-periwinkle) 28%, #fff);
+
+  /* Text */
+  --color-text: var(--color-charcoal);
+  --color-text-muted: var(--color-slate-blue);
+  --color-text-on-accent: #f7f7f4;
+
+  /* Accents & feedback */
+  --color-primary: var(--color-slate-blue);
+  --color-primary-hover: color-mix(
+    in srgb,
+    var(--color-slate-blue) 82%,
+    var(--color-charcoal)
+  );
+  --color-accent: var(--color-forest-green);
+  --color-accent-soft: var(--color-olive);
+  --color-border: var(--color-periwinkle);
+  --color-border-strong: color-mix(
+    in srgb,
+    var(--color-slate-blue) 55%,
+    var(--color-periwinkle)
+  );
+  --color-danger: #8a3d3d;
+  --color-danger-bg: #f3e6e6;
+  --color-warning: #8a7430;
+  --color-warning-bg: #f3edd6;
+  --color-success-bg: color-mix(in srgb, var(--color-olive) 18%, #fff);
+
+  /* Typography */
+  --font-sans:
+    system-ui, -apple-system, blinkmacsystemfont, "Segoe UI", roboto, oxygen,
+    ubuntu, cantarell, sans-serif;
+  --font-size-xs: 0.75rem;
+  --font-size-sm: 0.875rem;
+  --font-size-md: 1rem;
+  --font-size-lg: 1.125rem;
+  --font-size-xl: 1.375rem;
+  --font-size-2xl: 1.75rem;
+  --line-height: 1.5;
+  --letter-tight: -0.02em;
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --page-pad: var(--space-4);
+  --content-max: 72rem;
+
+  /* Radius, shadow, motion */
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+  --shadow-sm: 0 1px 2px rgba(73, 73, 77, 0.08);
+  --shadow-md: 0 8px 24px rgba(73, 73, 77, 0.1);
+  --shadow-lg: 0 18px 40px rgba(61, 76, 58, 0.12);
+  --transition-fast: 150ms ease;
+  --transition: 200ms ease;
+  --focus-ring: 0 0 0 3px
+    color-mix(in srgb, var(--color-slate-blue) 35%, transparent);
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
   margin: 0;
   padding: 0;
 }
 
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
 body {
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    "Segoe UI",
-    Roboto,
-    Oxygen,
-    Ubuntu,
-    Cantarell,
-    sans-serif;
-  color: #f1f5f9;
-  background-color: #06120b;
+  font-family: var(--font-sans);
+  font-size: var(--font-size-md);
+  line-height: var(--line-height);
+  color: var(--color-text);
+  background-color: var(--color-bg);
   min-height: 100vh;
 }
 
-/* Glassmorphism Container */
+img {
+  max-width: 100%;
+  display: block;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+a:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+a {
+  color: inherit;
+}
+
+.page-shell {
+  min-height: 100vh;
+  background-color: var(--color-bg);
+  color: var(--color-text);
+}
+
+.page-content {
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--page-pad);
+}
+
+@media (min-width: 768px) {
+  :root {
+    --page-pad: var(--space-8);
+  }
+}
+
+/* Login */
 .login-container {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  padding: 1.5rem;
+  padding: var(--space-6);
   background:
-    radial-gradient(circle at 15% 15%, rgba(20, 83, 45, 0.4), transparent 40%),
-    radial-gradient(circle at 85% 85%, rgba(5, 46, 22, 0.6), transparent 40%),
-    #06120b;
+    radial-gradient(
+      circle at 12% 10%,
+      color-mix(in srgb, var(--color-periwinkle) 55%, transparent),
+      transparent 42%
+    ),
+    radial-gradient(
+      circle at 88% 88%,
+      color-mix(in srgb, var(--color-olive) 22%, transparent),
+      transparent 46%
+    ),
+    var(--color-ice-blue);
 }
 
 .brand-title {
-  font-size: 2rem;
+  font-size: clamp(1.5rem, 4vw, 2rem);
   font-weight: 700;
-  color: #f1f5f9;
-  letter-spacing: -0.025em;
-  margin-bottom: 2rem;
+  color: var(--color-forest-green);
+  letter-spacing: var(--letter-tight);
+  margin-bottom: var(--space-8);
   text-align: center;
 }
 
 .glass-card {
   width: 100%;
-  max-width: 400px;
-  background: rgba(12, 35, 20, 0.45);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 2.5rem 2rem;
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  max-width: 26rem;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-8) var(--space-6);
+  box-shadow: var(--shadow-lg);
 }
 
 .form-title {
-  font-size: 1.25rem;
+  font-size: var(--font-size-lg);
   font-weight: 600;
-  color: #e2e8f0;
-  margin-bottom: 0.5rem;
+  color: var(--color-charcoal);
+  margin-bottom: var(--space-2);
 }
 
 .form-subtitle {
-  font-size: 0.875rem;
-  color: #8fa396;
-  margin-bottom: 1.75rem;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  margin-bottom: var(--space-6);
 }
 
 .login-form {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: var(--space-5);
 }
 
 .input-group {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  gap: var(--space-2);
 }
 
 .input-group label {
-  font-size: 0.85rem;
+  font-size: var(--font-size-sm);
   font-weight: 500;
-  color: #a3b8aa;
+  color: var(--color-forest-green);
 }
 
 .glass-input {
   width: 100%;
-  padding: 0.75rem 1rem;
-  background: rgba(0, 0, 0, 0.25);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 8px;
-  color: #fff;
-  font-size: 0.95rem;
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
   outline: none;
-  transition: all 0.2s ease;
+  transition:
+    border-color var(--transition),
+    box-shadow var(--transition),
+    background var(--transition);
 }
 
 .glass-input:focus {
-  border-color: #22c55e;
-  box-shadow: 0 0 12px rgba(34, 197, 94, 0.25);
-  background: rgba(0, 0, 0, 0.4);
+  border-color: var(--color-slate-blue);
+  background: var(--color-surface-elevated);
+  box-shadow: var(--focus-ring);
 }
 
 .glass-input::placeholder {
-  color: #4b6354;
+  color: var(--color-slate-blue);
+  opacity: 0.7;
 }
 
 .error-message {
-  font-size: 0.85rem;
-  color: #f87171;
-  background: rgba(239, 68, 68, 0.1);
-  border: 1px solid rgba(239, 68, 68, 0.2);
-  padding: 0.5rem 0.75rem;
-  border-radius: 6px;
+  font-size: var(--font-size-sm);
+  color: var(--color-danger);
+  background: var(--color-danger-bg);
+  border: 1px solid color-mix(in srgb, var(--color-danger) 28%, transparent);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
 }
 
 .submit-btn {
-  margin-top: 0.5rem;
+  margin-top: var(--space-2);
   padding: 0.85rem;
-  background: #15803d;
-  color: #ffffff;
+  background: var(--color-slate-blue);
+  color: var(--color-text-on-accent);
   border: none;
-  border-radius: 8px;
-  font-size: 0.95rem;
+  border-radius: var(--radius-md);
+  font-size: var(--font-size-sm);
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition:
+    background var(--transition),
+    transform var(--transition-fast),
+    box-shadow var(--transition);
 }
 
 .submit-btn:hover {
-  background: #16a34a;
-  box-shadow: 0 4px 14px rgba(22, 163, 74, 0.35);
+  background: var(--color-primary-hover);
+  box-shadow: var(--shadow-md);
   transform: translateY(-1px);
 }
 

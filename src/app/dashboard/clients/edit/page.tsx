@@ -105,7 +105,7 @@ function EditClientContent() {
 
   if (loading) {
     return (
-      <div className="edit-client-container" style={{ padding: "2rem" }}>
+      <div className="edit-client-container">
         <p>Loading client data...</p>
       </div>
     );
@@ -113,13 +113,12 @@ function EditClientContent() {
 
   if (!clientId) {
     return (
-      <div className="edit-client-container" style={{ padding: "2rem" }}>
+      <div className="edit-client-container">
         <p>No client specified to edit.</p>
         <button
           type="button"
           className="btn-back-directory"
           onClick={() => router.push("/dashboard/clients")}
-          style={{ marginTop: "1rem" }}
         >
           ← Back to Directory
         </button>

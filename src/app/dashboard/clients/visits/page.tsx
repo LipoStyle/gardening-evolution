@@ -193,7 +193,7 @@ export function VisitsContent() {
 
   if (loading) {
     return (
-      <div className="visits-container" style={{ padding: "2rem" }}>
+      <div className="visits-container">
         <p className="visits-loading">Loading visit history...</p>
       </div>
     );
@@ -201,12 +201,11 @@ export function VisitsContent() {
 
   if (!clientId || !client) {
     return (
-      <div className="visits-container" style={{ padding: "2rem" }}>
+      <div className="visits-container">
         <p>Client visit records not found.</p>
         <button
           className="btn-back-minimal"
           onClick={() => router.push("/dashboard/clients")}
-          style={{ marginTop: "1rem" }}
         >
           ← Back to Clients
         </button>

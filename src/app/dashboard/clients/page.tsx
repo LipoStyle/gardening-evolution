@@ -159,10 +159,7 @@ export default function ClientsPage() {
         <div className="clients-header-section">
           <div className="clients-header-info">
             <h1 className="clients-title">Clients Directory</h1>
-            <div
-              className="clients-stats-group"
-              style={{ display: "flex", gap: "1.5rem", alignItems: "center" }}
-            >
+            <div className="clients-stats-group">
               <p className="clients-subtitle">
                 Total Clients: {clients.length}
               </p>

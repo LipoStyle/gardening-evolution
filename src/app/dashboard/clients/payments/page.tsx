@@ -177,7 +177,7 @@ export function PaymentsContent() {
 
   if (loading) {
     return (
-      <div className="payments-container" style={{ padding: "2rem" }}>
+      <div className="payments-container">
         <p className="payments-loading">Loading payment history...</p>
       </div>
     );
@@ -185,12 +185,11 @@ export function PaymentsContent() {
 
   if (!clientId || !client) {
     return (
-      <div className="payments-container" style={{ padding: "2rem" }}>
+      <div className="payments-container">
         <p>Client payment records not found.</p>
         <button
           className="btn-back-minimal"
           onClick={() => router.push("/dashboard/clients")}
-          style={{ marginTop: "1rem" }}
         >
           ← Back to Clients
         </button>

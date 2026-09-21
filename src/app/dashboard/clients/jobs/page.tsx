@@ -141,11 +141,10 @@ function JobsPageContent() {
       <div className="clients-container">
         <DashboardHeader />
         <main className="clients-main jobs-page-wrapper">
-          <p>Client records not found.</p>
+          <p className="jobs-empty-text">Client records not found.</p>
           <button
             className="btn-clients-action btn-clients-back"
             onClick={() => router.push("/dashboard/clients")}
-            style={{ marginTop: "1rem" }}
           >
             ← Back to Clients
           </button>

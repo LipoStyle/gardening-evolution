@@ -1,120 +1,135 @@
 .remedies-page-wrapper {
-  max-width: 800px;
+  max-width: 50rem;
   margin: 0 auto;
   width: 100%;
 }
 
 .remedies-card-panel {
-  background: rgba(12, 35, 20, 0.6);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 12px;
-  padding: 1.25rem;
-  margin-bottom: 1.5rem;
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  padding: var(--space-5);
+  margin-bottom: var(--space-6);
+  box-shadow: var(--shadow-sm);
 }
 
 .remedies-card-title {
-  color: #4ade80;
-  font-size: 1rem;
+  color: var(--color-forest-green);
+  font-size: var(--font-size-md);
   font-weight: 600;
-  margin-top: 0;
-  margin-bottom: 1rem;
+  margin: 0 0 var(--space-4);
 }
 
 .remedies-form {
   display: flex;
-  gap: 0.5rem;
+  flex-direction: column;
+  gap: var(--space-3);
 }
 
-.remedies-input {
-  flex: 1;
-  padding: 0.6rem;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #ffffff;
-  font-size: 0.9rem;
-}
-
+.remedies-input,
 .remedies-select {
-  padding: 0.6rem;
-  border-radius: 6px;
-  background: #0c2314;
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  color: #ffffff;
-  font-size: 0.85rem;
+  flex: 1;
+  padding: var(--space-3);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  color: var(--color-text);
+  font-size: var(--font-size-sm);
+}
+
+.remedies-input:focus,
+.remedies-select:focus {
+  outline: none;
+  border-color: var(--color-slate-blue);
+  box-shadow: var(--focus-ring);
 }
 
 .remedies-btn-add {
-  padding: 0.6rem 1.25rem;
-  border-radius: 6px;
-  background: #22c55e;
-  color: #ffffff;
+  padding: var(--space-3) var(--space-5);
+  border-radius: var(--radius-sm);
+  background: var(--color-slate-blue);
+  color: var(--color-text-on-accent);
   font-weight: 600;
   border: none;
   cursor: pointer;
-  transition: background 0.2s ease;
+  transition: background var(--transition);
 }
 
 .remedies-btn-add:hover {
-  background: #16a34a;
+  background: var(--color-primary-hover);
 }
 
 .remedies-list {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: var(--space-3);
 }
 
 .remedies-item {
   display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  padding: 0.85rem 1rem;
-  border-radius: 8px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+  background: var(--color-surface-elevated);
+  border: 1px solid var(--color-border);
+  padding: var(--space-4);
+  border-radius: var(--radius-md);
 }
 
 .remedies-item-name {
-  color: #e2e8f0;
-  font-size: 0.9rem;
+  color: var(--color-charcoal);
+  font-size: var(--font-size-sm);
 }
 
 .remedies-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: var(--space-2);
   align-items: center;
 }
 
 .badge-status {
-  padding: 0.2rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-xs);
   font-weight: 700;
+  cursor: pointer;
+  border: 1px solid transparent;
 }
 
 .badge-status.owned {
-  background: rgba(34, 197, 94, 0.2);
-  color: #4ade80;
+  background: var(--color-success-bg);
+  color: var(--color-forest-green);
+  border-color: color-mix(in srgb, var(--color-olive) 40%, transparent);
 }
 
 .badge-status.needed {
-  background: rgba(234, 179, 8, 0.2);
-  color: #facc15;
+  background: var(--color-warning-bg);
+  color: var(--color-warning);
+  border-color: color-mix(in srgb, var(--color-warning) 35%, transparent);
 }
 
 .remedies-btn-delete {
   background: transparent;
   border: none;
-  color: #f87171;
+  color: var(--color-danger);
   cursor: pointer;
-  font-size: 1rem;
-  margin-left: 0.5rem;
-  padding: 0.2rem;
+  font-size: var(--font-size-md);
+  padding: var(--space-1);
 }
 
 .remedies-btn-delete:hover {
-  color: #ef4444;
+  color: color-mix(in srgb, var(--color-danger) 80%, #000);
+}
+
+@media (min-width: 640px) {
+  .remedies-form {
+    flex-direction: row;
+    align-items: stretch;
+  }
+
+  .remedies-item {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+  }
 }
