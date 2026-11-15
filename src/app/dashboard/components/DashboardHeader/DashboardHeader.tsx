@@ -1,14 +1,16 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { supabase } from "@/lib/supabaseClient";
 import "./DashboardHeader.css";
 
 export default function DashboardHeader() {
   const router = useRouter();
 
-  const handleLogout = () => {
-    // Navigate back to the login page
-    router.push("/");
+  const handleLogout = async () => {
+    // End the Supabase session, then go back to the login page.
+    await supabase.auth.signOut();
+    router.replace("/");
   };
 
   return (

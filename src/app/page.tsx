@@ -1,27 +1,41 @@
 "use client";
 
-import { useState, FormEvent } from "react";
+import { useEffect, useState, FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { authenticateAdmin } from "@/lib/mockAuth";
+import { supabase } from "@/lib/supabaseClient";
 
 export default function Home() {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: FormEvent) => {
+  // Already signed in (e.g. returning visitor): go straight to the dashboard.
+  useEffect(() => {
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) router.replace("/dashboard");
+    });
+  }, [router]);
+
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setError("");
+    setLoading(true);
 
-    const user = authenticateAdmin(email, password);
+    // Same Supabase Auth account as the mobile app.
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
+      password,
+    });
 
-    if (user) {
-      // Store user details or token if needed, then navigate
-      router.push("/dashboard");
-    } else {
+    setLoading(false);
+
+    if (authError) {
       setError("Invalid email or password.");
+      return;
     }
+    router.push("/dashboard");
   };
 
   return (
@@ -43,6 +57,7 @@ export default function Home() {
               id="email"
               type="email"
               required
+              autoComplete="email"
               placeholder="admin@gardening.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
@@ -56,6 +71,7 @@ export default function Home() {
               id="password"
               type="password"
               required
+              autoComplete="current-password"
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
@@ -63,8 +79,8 @@ export default function Home() {
             />
           </div>
 
-          <button type="submit" className="submit-btn">
-            Sign In
+          <button type="submit" className="submit-btn" disabled={loading}>
+            {loading ? "Signing in…" : "Sign In"}
           </button>
         </form>
       </div>
