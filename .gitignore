@@ -40,3 +40,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Flutter SDK που κατεβάζει το Vercel κατά το build
+.flutter-sdk/
