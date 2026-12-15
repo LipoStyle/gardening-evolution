@@ -167,6 +167,10 @@ class _GardenMapScreenState extends State<GardenMapScreen> {
     final existing = _plantAt(x, y);
     if (existing != null) {
       _openPlant(existing);
+    } else if (map.groundAt(x, y) == groundOutside.code) {
+      ScaffoldMessenger.of(context)
+        ..hideCurrentSnackBar()
+        ..showSnackBar(const SnackBar(content: Text('Αυτό το τετράγωνο είναι έξω από το οικόπεδο')));
     } else {
       _addPlant(x, y);
     }
@@ -554,7 +558,7 @@ class _GardenMapScreenState extends State<GardenMapScreen> {
 
   Widget _legend() {
     final used = _map!.cells.split('').toSet();
-    final shown = grounds.where((g) => g != groundEmpty && used.contains(g.code)).toList();
+    final shown = grounds.where((g) => g != groundEmpty && g != groundOutside && used.contains(g.code)).toList();
     return Container(
       color: AppColors.surface,
       padding: const EdgeInsets.fromLTRB(12, 8, 12, 10),
@@ -604,10 +608,21 @@ class _GroundPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final fill = Paint();
+    final hatch = Paint()
+      ..color = Colors.black.withValues(alpha: 0.10)
+      ..strokeWidth = 1;
     for (var y = 0; y < map.rows; y++) {
       for (var x = 0; x < map.cols; x++) {
-        fill.color = groundOf(map.groundAt(x, y)).color;
-        canvas.drawRect(Rect.fromLTWH(x * _cellPx, y * _cellPx, _cellPx, _cellPx), fill);
+        final code = map.groundAt(x, y);
+        final rect = Rect.fromLTWH(x * _cellPx, y * _cellPx, _cellPx, _cellPx);
+        fill.color = groundOf(code).color;
+        canvas.drawRect(rect, fill);
+        if (code == groundOutside.code) {
+          // Διαγράμμιση: «εδώ δεν είναι το κτήμα».
+          canvas.drawLine(rect.bottomLeft, rect.topRight, hatch);
+          canvas.drawLine(rect.centerLeft, rect.topCenter, hatch);
+          canvas.drawLine(rect.bottomCenter, rect.centerRight, hatch);
+        }
       }
     }
 
@@ -642,8 +657,8 @@ class _GroundPainter extends CustomPainter {
       for (var y = 0; y < map.rows; y++) {
         for (var x = 0; x < map.cols; x++) {
           final code = map.groundAt(x, y);
-          // Όχι «+» πάνω στο σπίτι, την πισίνα και τον δρόμο.
-          if (taken.contains(y * map.cols + x) || code == 'h' || code == 'w' || code == 'r') continue;
+          // Όχι «+» πάνω στο σπίτι, την πισίνα, τον δρόμο και έξω από το οικόπεδο.
+          if (taken.contains(y * map.cols + x) || const {'h', 'w', 'r', 'x'}.contains(code)) continue;
           final c = Offset((x + 0.5) * _cellPx, (y + 0.5) * _cellPx);
           canvas.drawLine(c.translate(-arm, 0), c.translate(arm, 0), plus);
           canvas.drawLine(c.translate(0, -arm), c.translate(0, arm), plus);

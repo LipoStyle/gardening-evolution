@@ -15,6 +15,10 @@ class Ground {
 
 const groundEmpty = Ground('.', 'Χώμα / κενό', Color(0xFFF3EFE4), Icons.crop_square);
 
+/// Τετραγωνάκια έξω από τα όρια του κτήματος: έτσι ο κάνναβος παίρνει
+/// το πραγματικό, ακανόνιστο σχήμα του οικοπέδου.
+const groundOutside = Ground('x', 'Εκτός οικοπέδου', Color(0xFFE4E6E1), Icons.block);
+
 const grounds = <Ground>[
   Ground('b', 'Παρτέρι', Color(0xFF9C7A54), Icons.grass),
   Ground('g', 'Γκαζόν', Color(0xFFA9D18E), Icons.yard_outlined),
@@ -24,6 +28,7 @@ const grounds = <Ground>[
   Ground('w', 'Πισίνα / νερό', Color(0xFF8CCBEA), Icons.pool_outlined),
   Ground('r', 'Δρόμος', Color(0xFF8E8F93), Icons.add_road),
   groundEmpty,
+  groundOutside,
 ];
 
 Ground groundOf(String code) =>
@@ -81,9 +86,13 @@ class GardenMap {
     return buf.toString();
   }
 
+  /// Πόσα τετραγωνάκια είναι μέσα στο οικόπεδο.
+  int get insideCells => cells.split('').where((c) => c != groundOutside.code).length;
+
   String get areaLabel {
     final w = cols * cellSizeM, h = rows * cellSizeM;
-    return '${_m(w)} × ${_m(h)} μ. (${_m(w * h)} τ.μ.)';
+    final area = insideCells * cellSizeM * cellSizeM;
+    return '${_m(w)} × ${_m(h)} μ. · οικόπεδο ${_m(area)} τ.μ.';
   }
 }
 
