@@ -6,6 +6,7 @@ import '../models/client.dart';
 import '../theme/app_theme.dart';
 import 'calendar_screen.dart' show AppointmentFormScreen;
 import 'client_form_screen.dart';
+import 'garden_map_screen.dart';
 import 'jobs_screen.dart';
 import 'property_remedies_screen.dart';
 import 'property_screens.dart';
@@ -522,6 +523,12 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
             count: d.logs.length,
             empty: '',
             onTap: () => _openPage(VisitLogScreen(client: widget.client)),
+          ),
+          _Section(
+            icon: Icons.map_outlined,
+            title: 'Χάρτης κήπου',
+            empty: '',
+            onTap: () => _openPage(GardenMapScreen(client: widget.client)),
           ),
           _Section(
             icon: Icons.park_outlined,
