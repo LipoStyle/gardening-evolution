@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import 'screens/home_screen.dart';
+import 'screens/app_shell.dart';
 import 'screens/login_screen.dart';
 import 'theme/app_theme.dart';
 
@@ -33,23 +33,6 @@ class GardeningApp extends StatelessWidget {
       title: 'Gardening Evolution',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
-      // Σε μεγάλες οθόνες (υπολογιστής, tablet) η εφαρμογή μένει σε μια
-      // κεντραρισμένη στήλη, ώστε να φαίνεται ακριβώς όπως στο κινητό.
-      // Στο κινητό δεν αλλάζει τίποτα.
-      builder: (context, child) {
-        final width = MediaQuery.sizeOf(context).width;
-        return ColoredBox(
-          color: const Color(0xFFE9ECE6),
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: SizedBox(
-              width: width > 560 ? 560 : width,
-              height: double.infinity,
-              child: child,
-            ),
-          ),
-        );
-      },
       home: const AuthGate(),
     );
   }
@@ -68,7 +51,7 @@ class AuthGate extends StatelessWidget {
       builder: (context, _) {
         return auth.currentSession == null
             ? const LoginScreen()
-            : const HomeScreen();
+            : const AppShell();
       },
     );
   }

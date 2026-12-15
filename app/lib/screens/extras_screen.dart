@@ -6,6 +6,7 @@ import '../models/extra_job.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 
 /// Καρτέλα «Έξτρα»: πελάτες μιας φοράς, ανά μήνα, με μέτρημα.
 class ExtrasScreen extends StatefulWidget {
@@ -426,7 +427,7 @@ class _ExtraFormScreenState extends State<ExtraFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(_isNew ? 'Νέο έξτρα' : 'Έξτρα')),
-      body: Form(
+      body: FormWidth(child: Form(
         key: _form,
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -491,7 +492,7 @@ class _ExtraFormScreenState extends State<ExtraFormScreen> {
             FormButtons(saving: _saving, onSave: _save, onDelete: _isNew ? null : _delete),
           ],
         ),
-      ),
+      )),
     );
   }
 }

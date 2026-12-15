@@ -4,6 +4,7 @@ import '../models/inventory.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 import 'entity_list_screen.dart';
 
 Future<List<Remedy>> loadRemedies() async {
@@ -138,7 +139,7 @@ class _RemedyFormScreenState extends State<RemedyFormScreen> {
     final kinds = [...remedyKinds, if (_kind != null && !remedyKinds.contains(_kind)) _kind!];
     return Scaffold(
       appBar: AppBar(title: Text(_isNew ? 'Νέο φάρμακο' : 'Φάρμακο')),
-      body: Form(
+      body: FormWidth(child: Form(
         key: _form,
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -159,7 +160,7 @@ class _RemedyFormScreenState extends State<RemedyFormScreen> {
             FormButtons(saving: _saving, onSave: _save, onDelete: _isNew ? null : _delete),
           ],
         ),
-      ),
+      )),
     );
   }
 }

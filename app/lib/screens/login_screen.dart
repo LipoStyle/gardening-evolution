@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../theme/app_theme.dart';
+import '../widgets/layout.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -48,96 +49,181 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final form = ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: Form(
+        key: _formKey,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            // Λογότυπο και τίτλος
+            Center(
+              child: Container(
+                width: 72,
+                height: 72,
+                decoration: BoxDecoration(
+                  color: AppColors.green,
+                  borderRadius: BorderRadius.circular(22),
+                ),
+                child: const Icon(Icons.eco_outlined, color: Colors.white, size: 36),
+              ),
+            ),
+            const SizedBox(height: 16),
+            const Text(
+              'Gardening Evolution',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -0.5),
+            ),
+            const SizedBox(height: 6),
+            const Text(
+              'Συνδέσου για να συνεχίσεις',
+              textAlign: TextAlign.center,
+              style: TextStyle(fontSize: 15, color: AppColors.textMuted),
+            ),
+            const SizedBox(height: 40),
+
+            // Email
+            const _FieldLabel('Email'),
+            TextFormField(
+              controller: _email,
+              keyboardType: TextInputType.emailAddress,
+              autofillHints: const [AutofillHints.email],
+              textInputAction: TextInputAction.next,
+              decoration: const InputDecoration(hintText: 'you@example.com'),
+              validator: (v) =>
+                  (v == null || !v.contains('@')) ? 'Γράψε ένα έγκυρο email' : null,
+            ),
+            const SizedBox(height: 18),
+
+            // Κωδικός
+            const _FieldLabel('Κωδικός'),
+            TextFormField(
+              controller: _password,
+              obscureText: _hidePassword,
+              autofillHints: const [AutofillHints.password],
+              textInputAction: TextInputAction.done,
+              onFieldSubmitted: (_) => _signIn(),
+              decoration: InputDecoration(
+                suffixIcon: IconButton(
+                  tooltip: _hidePassword ? 'Εμφάνιση κωδικού' : 'Απόκρυψη κωδικού',
+                  icon: Icon(_hidePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined),
+                  onPressed: () => setState(() => _hidePassword = !_hidePassword),
+                ),
+              ),
+              validator: (v) => (v == null || v.isEmpty) ? 'Γράψε τον κωδικό σου' : null,
+            ),
+
+            if (_error != null) ...[
+              const SizedBox(height: 14),
+              Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 14)),
+            ],
+            const SizedBox(height: 26),
+
+            FilledButton(
+              onPressed: _loading ? null : _signIn,
+              child: _loading
+                  ? const SizedBox(
+                      width: 22,
+                      height: 22,
+                      child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
+                    )
+                  : const Text('Σύνδεση'),
+            ),
+          ],
+        ),
+      ),
+    );
+
+    final formSide = SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+          child: form,
+        ),
+      ),
+    );
+
+    // Σε μεγάλη οθόνη: πράσινο πάνελ με την ταυτότητα αριστερά, φόρμα δεξιά.
+    if (!isWideLayout(context)) return Scaffold(body: formSide);
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
+      backgroundColor: AppColors.surface,
+      body: Row(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          const Expanded(child: _BrandPanel()),
+          Expanded(child: formSide),
+        ],
+      ),
+    );
+  }
+}
+
+class _BrandPanel extends StatelessWidget {
+  const _BrandPanel();
+
+  @override
+  Widget build(BuildContext context) {
+    const white70 = Color(0xB3FFFFFF);
+    return Container(
+      color: AppColors.greenDark,
+      padding: const EdgeInsets.all(56),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: const Color(0x26FFFFFF),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.eco_outlined, color: Colors.white, size: 22),
+              ),
+              const SizedBox(width: 12),
+              const Text('Gardening Evolution',
+                  style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w600)),
+            ],
+          ),
+          const Spacer(),
+          const Text(
+            'Όλη η δουλειά του κήπου,\nσε ένα σημείο.',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 38,
+              height: 1.15,
+              fontWeight: FontWeight.w700,
+              letterSpacing: -1,
+            ),
+          ),
+          const SizedBox(height: 18),
+          const Text(
+            'Πελάτες, ραντεβού, πληρωμές, φάρμακα και εργαλεία, οργανωμένα και πάντα διαθέσιμα.',
+            style: TextStyle(color: white70, fontSize: 16, height: 1.5),
+          ),
+          const SizedBox(height: 36),
+          for (final (icon, text) in const [
+            (Icons.people_outline, 'Καρτέλα για κάθε πελάτη και ακίνητο'),
+            (Icons.calendar_month_outlined, 'Ημερολόγιο με ραντεβού και έξτρα δουλειές'),
+            (Icons.science_outlined, 'Αρχείο φαρμάκων, φυτών και εργαλείων'),
+          ])
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Row(
                 children: [
-                  // Λογότυπο και τίτλος
-                  Center(
-                    child: Container(
-                      width: 72,
-                      height: 72,
-                      decoration: BoxDecoration(
-                        color: AppColors.green,
-                        borderRadius: BorderRadius.circular(22),
-                      ),
-                      child: const Icon(Icons.eco_outlined, color: Colors.white, size: 36),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  const Text(
-                    'Gardening Evolution',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, letterSpacing: -0.5),
-                  ),
-                  const SizedBox(height: 6),
-                  const Text(
-                    'Συνδέσου για να συνεχίσεις',
-                    textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 15, color: AppColors.textMuted),
-                  ),
-                  const SizedBox(height: 40),
-
-                  // Email
-                  const _FieldLabel('Email'),
-                  TextFormField(
-                    controller: _email,
-                    keyboardType: TextInputType.emailAddress,
-                    autofillHints: const [AutofillHints.email],
-                    textInputAction: TextInputAction.next,
-                    decoration: const InputDecoration(hintText: 'you@example.com'),
-                    validator: (v) =>
-                        (v == null || !v.contains('@')) ? 'Γράψε ένα έγκυρο email' : null,
-                  ),
-                  const SizedBox(height: 18),
-
-                  // Κωδικός
-                  const _FieldLabel('Κωδικός'),
-                  TextFormField(
-                    controller: _password,
-                    obscureText: _hidePassword,
-                    autofillHints: const [AutofillHints.password],
-                    textInputAction: TextInputAction.done,
-                    onFieldSubmitted: (_) => _signIn(),
-                    decoration: InputDecoration(
-                      suffixIcon: IconButton(
-                        tooltip: _hidePassword ? 'Εμφάνιση κωδικού' : 'Απόκρυψη κωδικού',
-                        icon: Icon(_hidePassword
-                            ? Icons.visibility_outlined
-                            : Icons.visibility_off_outlined),
-                        onPressed: () => setState(() => _hidePassword = !_hidePassword),
-                      ),
-                    ),
-                    validator: (v) => (v == null || v.isEmpty) ? 'Γράψε τον κωδικό σου' : null,
-                  ),
-
-                  if (_error != null) ...[
-                    const SizedBox(height: 14),
-                    Text(_error!, style: const TextStyle(color: AppColors.danger, fontSize: 14)),
-                  ],
-                  const SizedBox(height: 26),
-
-                  FilledButton(
-                    onPressed: _loading ? null : _signIn,
-                    child: _loading
-                        ? const SizedBox(
-                            width: 22,
-                            height: 22,
-                            child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
-                          )
-                        : const Text('Σύνδεση'),
-                  ),
+                  Icon(icon, color: white70, size: 20),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(text, style: const TextStyle(color: Colors.white, fontSize: 15))),
                 ],
               ),
             ),
-          ),
-        ),
+          const Spacer(),
+          Text('© ${DateTime.now().year} Gardening Evolution',
+              style: const TextStyle(color: white70, fontSize: 13)),
+        ],
       ),
     );
   }

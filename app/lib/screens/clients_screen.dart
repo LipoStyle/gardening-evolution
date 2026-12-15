@@ -145,8 +145,9 @@ class _ClientsScreenState extends State<ClientsScreen> {
                   SliverPadding(
                     padding: const EdgeInsets.fromLTRB(16, 14, 16, 24),
                     sliver: SliverGrid.builder(
-                      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                        crossAxisCount: 2,
+                      // Στο κινητό 2 στήλες, σε μεγάλη οθόνη όσες χωράνε.
+                      gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
+                        maxCrossAxisExtent: 260,
                         mainAxisSpacing: 12,
                         crossAxisSpacing: 12,
                         mainAxisExtent: 188,

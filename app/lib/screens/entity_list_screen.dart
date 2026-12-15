@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/client.dart' show normalizeGreek;
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 
 /// Κοινή οθόνη λίστας για Εργαλεία, Φάρμακα και Δέντρα & Φυτά:
 /// αναζήτηση, φίλτρα, λίστα από κάρτες και κουμπί «+».
@@ -95,11 +96,9 @@ class _EntityListScreenState<T> extends State<EntityListScreen<T>> {
                 else if (shown.isEmpty)
                   const EmptyState('Δεν βρέθηκε τίποτα')
                 else
-                  for (final it in shown)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
-                      child: widget.itemBuilder(context, it, () => _open(it)),
-                    ),
+                  ResponsiveGrid(
+                    children: [for (final it in shown) widget.itemBuilder(context, it, () => _open(it))],
+                  ),
               ],
             ),
           );

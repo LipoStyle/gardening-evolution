@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/inventory.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 import 'entity_list_screen.dart';
 
 Future<List<Tool>> loadTools() async {
@@ -109,7 +110,7 @@ class _ToolFormScreenState extends State<ToolFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(_isNew ? 'Νέο εργαλείο' : 'Εργαλείο')),
-      body: Form(
+      body: FormWidth(child: Form(
         key: _form,
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -132,7 +133,7 @@ class _ToolFormScreenState extends State<ToolFormScreen> {
             FormButtons(saving: _saving, onSave: _save, onDelete: _isNew ? null : _delete),
           ],
         ),
-      ),
+      )),
     );
   }
 }
