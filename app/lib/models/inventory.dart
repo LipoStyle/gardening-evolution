@@ -162,6 +162,8 @@ class Plant {
     this.diseases,
     this.sunSoil,
     this.notes,
+    this.photoUrl,
+    this.photoCredit,
   });
 
   final String? id;
@@ -175,6 +177,12 @@ class Plant {
   final String? diseases;
   final String? sunSoil;
   final String? notes;
+
+  /// Φωτογραφία: σύνδεσμος (https://…) ή αρχείο στη Supabase (storage:…).
+  final String? photoUrl;
+
+  /// Ποιος τράβηξε τη φωτογραφία και με ποια άδεια (για εικόνες από το διαδίκτυο).
+  final String? photoCredit;
 
   factory Plant.fromMap(Map<String, dynamic> m) => Plant(
         id: m['id'] as String,
@@ -190,9 +198,16 @@ class Plant {
         diseases: _s(m['diseases']),
         sunSoil: _s(m['sun_soil']),
         notes: _s(m['notes']),
+        photoUrl: _s(m['photo_url']),
+        photoCredit: _s(m['photo_credit']),
       );
 
-  Map<String, dynamic> toMap() => {
+  /// [withPhoto]: γράφει και τα πεδία φωτογραφίας. Μένει false όταν δεν
+  /// αλλάζει τίποτα στη φωτογραφία, ώστε η αποθήκευση να δουλεύει
+  /// ακόμη κι αν δεν έχει τρέξει το 007_plant_photos.sql.
+  Map<String, dynamic> toMap({bool withPhoto = true}) => {
+        if (withPhoto) 'photo_url': photoUrl,
+        if (withPhoto) 'photo_credit': photoCredit,
         'name': name,
         'scientific_name': scientificName,
         'kind': kind,

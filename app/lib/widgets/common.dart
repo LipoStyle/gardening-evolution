@@ -110,10 +110,14 @@ class ItemCard extends StatelessWidget {
     this.place,
     this.extra,
     this.trailing,
+    this.leading,
     required this.onTap,
   });
 
   final IconData icon;
+
+  /// Αν δοθεί, μπαίνει στη θέση του εικονιδίου (π.χ. φωτογραφία φυτού).
+  final Widget? leading;
   final String title;
   final String? subtitle;
   final String? place;
@@ -137,15 +141,16 @@ class ItemCard extends StatelessWidget {
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Container(
-                width: 52,
-                height: 52,
-                decoration: BoxDecoration(
-                  color: const Color(0xFFEEF2EC),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(icon, color: AppColors.textMuted),
-              ),
+              leading ??
+                  Container(
+                    width: 52,
+                    height: 52,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFEEF2EC),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(icon, color: AppColors.textMuted),
+                  ),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(
