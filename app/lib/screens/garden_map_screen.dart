@@ -252,6 +252,82 @@ class _GardenMapScreenState extends State<GardenMapScreen> {
     }
   }
 
+  /// Καθαρίζει τον χάρτη: το έδαφος γίνεται ξανά «χώμα / κενό» και,
+  /// αν το διαλέξει ο χρήστης, φεύγουν και τα φυτά με τις εργασίες τους.
+  /// Το περίγραμμα («Εκτός οικοπέδου») μένει, εκτός αν ζητηθεί κι αυτό.
+  Future<void> _clear() async {
+    final map = _map!;
+    final choice = await showDialog<String>(
+      context: context,
+      builder: (ctx) => SimpleDialog(
+        title: const Text('Καθαρισμός χάρτη'),
+        children: [
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, 'ground'),
+            child: const ListTile(
+              leading: Icon(Icons.layers_clear_outlined),
+              title: Text('Μόνο το έδαφος'),
+              subtitle: Text('Σβήνει σπίτι, μπετά, διαδρόμους, παρτέρια. Μένουν το σχήμα του οικοπέδου και τα φυτά.'),
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, 'all'),
+            child: const ListTile(
+              leading: Icon(Icons.delete_sweep_outlined),
+              title: Text('Έδαφος και φυτά'),
+              subtitle: Text('Σβήνει και όλα τα φυτά με τις εργασίες τους. Μένει μόνο το σχήμα του οικοπέδου.'),
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx, 'everything'),
+            child: const ListTile(
+              leading: Icon(Icons.restart_alt, color: AppColors.danger),
+              title: Text('Όλα, και το σχήμα'),
+              subtitle: Text('Ο χάρτης γίνεται άδειος, σαν καινούργιος.'),
+            ),
+          ),
+          SimpleDialogOption(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Padding(
+              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              child: Text('Άκυρο'),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (choice == null || !mounted) return;
+    final withPlants = choice != 'ground';
+    if (withPlants && _plants.isNotEmpty) {
+      if (!await confirmDelete(context, '${_plants.length} φυτών του χάρτη και των εργασιών τους')) return;
+    }
+    _saveTimer?.cancel();
+    final keepOutline = choice != 'everything';
+    final cleared = map.cells
+        .split('')
+        .map((c) => keepOutline && c == groundOutside.code ? c : groundEmpty.code)
+        .join();
+    try {
+      if (withPlants) await db.from('garden_map_plants').delete().eq('map_id', map.id);
+      await db.from('garden_maps').update({
+        'cells': cleared,
+        'updated_at': DateTime.now().toUtc().toIso8601String(),
+      }).eq('id', map.id);
+      _dirty = false;
+      setState(() {
+        map.cells = cleared;
+        if (withPlants) _plants = [];
+        _moving = null;
+      });
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Ο χάρτης καθαρίστηκε')));
+      }
+    } catch (e) {
+      if (mounted) showError(context, e);
+      _load();
+    }
+  }
+
   Future<void> _editSize() async {
     final map = _map!;
     final r = await showDialog<(int, int)>(
@@ -359,6 +435,11 @@ class _GardenMapScreenState extends State<GardenMapScreen> {
               tooltip: 'Μέγεθος οικοπέδου',
               icon: const Icon(Icons.straighten),
               onPressed: _editSize,
+            ),
+            IconButton(
+              tooltip: 'Καθαρισμός χάρτη',
+              icon: const Icon(Icons.cleaning_services_outlined),
+              onPressed: _clear,
             ),
           ],
           const SizedBox(width: 4),
