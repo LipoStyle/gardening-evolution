@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'screens/app_shell.dart';
 import 'screens/login_screen.dart';
+import 'screens/password_screen.dart';
 import 'theme/app_theme.dart';
 
 // Σύνδεση με τη Supabase. Το publishable key είναι φτιαγμένο για να είναι
@@ -40,19 +43,47 @@ class GardeningApp extends StatelessWidget {
 
 /// Δείχνει Login ή Αρχική ανάλογα με το αν υπάρχει συνδεδεμένος χρήστης.
 /// Ακούει τις αλλαγές, οπότε μετά το login/logout αλλάζει οθόνη μόνο του.
-class AuthGate extends StatelessWidget {
+/// Αν μπήκες από τον σύνδεσμο «Ξέχασα τον κωδικό», δείχνει πρώτα
+/// την οθόνη για νέο κωδικό.
+class AuthGate extends StatefulWidget {
   const AuthGate({super.key});
 
   @override
+  State<AuthGate> createState() => _AuthGateState();
+}
+
+class _AuthGateState extends State<AuthGate> {
+  final _auth = Supabase.instance.client.auth;
+  late final StreamSubscription<AuthState> _sub;
+  bool _recovering = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = _auth.onAuthStateChange.listen((state) {
+      if (!mounted) return;
+      setState(() {
+        if (state.event == AuthChangeEvent.passwordRecovery) _recovering = true;
+        if (state.event == AuthChangeEvent.signedOut) _recovering = false;
+      });
+    }, onError: (_) {});
+  }
+
+  @override
+  void dispose() {
+    _sub.cancel();
+    super.dispose();
+  }
+
+  @override
   Widget build(BuildContext context) {
-    final auth = Supabase.instance.client.auth;
-    return StreamBuilder<AuthState>(
-      stream: auth.onAuthStateChange,
-      builder: (context, _) {
-        return auth.currentSession == null
-            ? const LoginScreen()
-            : const AppShell();
-      },
-    );
+    if (_auth.currentSession == null) return const LoginScreen();
+    if (_recovering) {
+      return SetPasswordScreen(
+        fromRecovery: true,
+        onDone: () => setState(() => _recovering = false),
+      );
+    }
+    return const AppShell();
   }
 }

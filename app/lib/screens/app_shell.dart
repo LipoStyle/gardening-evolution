@@ -9,6 +9,7 @@ import 'clients_screen.dart';
 import 'dashboard_screen.dart';
 import 'extras_screen.dart';
 import 'home_screen.dart';
+import 'password_screen.dart';
 import 'plants_screen.dart';
 import 'remedies_screen.dart';
 import 'storage_screen.dart';
@@ -214,6 +215,11 @@ class _Sidebar extends StatelessWidget {
                           ),
                       ],
                     ),
+                  ),
+                  IconButton(
+                    tooltip: 'Αλλαγή κωδικού',
+                    icon: const Icon(Icons.key_outlined, size: 20, color: AppColors.textMuted),
+                    onPressed: () => SetPasswordScreen.open(context),
                   ),
                   IconButton(
                     tooltip: 'Αποσύνδεση',

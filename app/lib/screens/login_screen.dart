@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -42,6 +43,49 @@ class _LoginScreenState extends State<LoginScreen> {
       setState(() => _error = 'Λάθος email ή κωδικός.');
     } catch (_) {
       setState(() => _error = 'Δεν ήταν δυνατή η σύνδεση. Έλεγξε το internet.');
+    } finally {
+      if (mounted) setState(() => _loading = false);
+    }
+  }
+
+  /// Στέλνει email με σύνδεσμο για νέο κωδικό.
+  Future<void> _forgotPassword() async {
+    final email = _email.text.trim();
+    if (!email.contains('@')) {
+      setState(() => _error = 'Γράψε πρώτα το email σου και πάτα ξανά «Ξέχασα τον κωδικό».');
+      return;
+    }
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+    try {
+      await Supabase.instance.client.auth.resetPasswordForEmail(
+        email,
+        // Στο web ο σύνδεσμος γυρνάει σε αυτό το site. Η διεύθυνση πρέπει
+        // να είναι στο Supabase → Authentication → URL Configuration.
+        redirectTo: kIsWeb ? Uri.base.origin : null,
+      );
+      if (!mounted) return;
+      await showDialog<void>(
+        context: context,
+        builder: (context) => AlertDialog(
+          title: const Text('Έλεγξε το email σου'),
+          content: Text(
+            'Αν το $email είναι ο λογαριασμός σου, θα σου έρθει email με σύνδεσμο. '
+            'Άνοιξέ τον από αυτή τη συσκευή για να βάλεις νέο κωδικό.',
+          ),
+          actions: [
+            FilledButton(onPressed: () => Navigator.pop(context), child: const Text('OK')),
+          ],
+        ),
+      );
+    } on AuthException catch (e) {
+      setState(() => _error = e.statusCode == '429'
+          ? 'Έστειλες πολλά email μαζί. Περίμενε λίγο και δοκίμασε ξανά.'
+          : 'Δεν στάλθηκε το email: ${e.message}');
+    } catch (_) {
+      setState(() => _error = 'Δεν στάλθηκε το email. Έλεγξε το internet.');
     } finally {
       if (mounted) setState(() => _loading = false);
     }
@@ -113,6 +157,13 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
               validator: (v) => (v == null || v.isEmpty) ? 'Γράψε τον κωδικό σου' : null,
+            ),
+            Align(
+              alignment: Alignment.centerRight,
+              child: TextButton(
+                onPressed: _loading ? null : _forgotPassword,
+                child: const Text('Ξέχασα τον κωδικό'),
+              ),
             ),
 
             if (_error != null) ...[
