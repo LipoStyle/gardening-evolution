@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 import '../models/client.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 
 /// Νέος πελάτης (client == null) ή επεξεργασία υπάρχοντος.
 /// Επιστρέφει true αν αποθηκεύτηκε κάτι.
@@ -83,7 +84,7 @@ class _ClientFormScreenState extends State<ClientFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(_isNew ? 'Νέος πελάτης' : 'Επεξεργασία πελάτη')),
-      body: Form(
+      body: FormWidth(child: Form(
         key: _form,
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -176,7 +177,7 @@ class _ClientFormScreenState extends State<ClientFormScreen> {
             FormButtons(saving: _saving, onSave: _save),
           ],
         ),
-      ),
+      )),
     );
   }
 }

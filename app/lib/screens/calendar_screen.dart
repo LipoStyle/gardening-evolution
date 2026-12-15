@@ -9,6 +9,7 @@ import 'visit_log_screen.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 
 class CalendarScreen extends StatefulWidget {
   const CalendarScreen({super.key});
@@ -262,98 +263,122 @@ class _CalendarScreenState extends State<CalendarScreen> {
           ]..sort((x, y) => x.$1.compareTo(y.$1));
           final loading = snap.connectionState != ConnectionState.done;
 
-          return Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Container(
-                color: AppColors.surface,
-                padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
-                child: Column(
-                  children: [
-                    Row(
-                      children: [
-                        IconButton.outlined(
-                          tooltip: 'Προηγούμενος μήνας',
-                          onPressed: () => _changeMonth(-1),
-                          icon: const Icon(Icons.chevron_left),
-                        ),
-                        Expanded(
-                          child: Text(
-                            '${monthNames[_month.month - 1]} ${_month.year}',
-                            textAlign: TextAlign.center,
-                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-                          ),
-                        ),
-                        IconButton.outlined(
-                          tooltip: 'Επόμενος μήνας',
-                          onPressed: () => _changeMonth(1),
-                          icon: const Icon(Icons.chevron_right),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        for (final w in weekdayShort)
-                          Expanded(
-                            child: Text(w,
-                                textAlign: TextAlign.center,
-                                style: const TextStyle(
-                                    fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMuted)),
-                          ),
-                      ],
-                    ),
-                    const SizedBox(height: 6),
-                    _MonthGrid(
-                      month: _month,
-                      today: _today,
-                      selected: _selected,
-                      byDay: byDay,
-                      extrasByDay: extrasByDay,
-                      onPick: (d) => setState(() => _selected = d),
-                    ),
-                  ],
-                ),
-              ),
-              const Divider(height: 1, color: AppColors.border),
-              Expanded(
-                child: RefreshIndicator(
-                  onRefresh: _reload,
-                  child: ListView(
-                    padding: const EdgeInsets.all(16),
+          return LayoutBuilder(builder: (context, constraints) {
+            // Σε μεγάλη οθόνη: ο μήνας αριστερά σε κάρτα, η μέρα δεξιά.
+            final wide = constraints.maxWidth >= 900;
+            final wideCard = wide
+                ? BoxDecoration(
+                    color: AppColors.surface,
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: AppColors.border),
+                  )
+                : const BoxDecoration(color: AppColors.surface);
+            final monthPanel = Container(
+              decoration: wideCard,
+              padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
                     children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              formatDayTitle(_selected) + (sameDay(_selected, _today) ? ' · Σήμερα' : ''),
-                              style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                            ),
-                          ),
-                          Text('${dayItems.length} ραντεβού',
-                              style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
-                        ],
+                      IconButton.outlined(
+                        tooltip: 'Προηγούμενος μήνας',
+                        onPressed: () => _changeMonth(-1),
+                        icon: const Icon(Icons.chevron_left),
                       ),
-                      const SizedBox(height: 12),
-                      if (loading)
-                        const Padding(
-                          padding: EdgeInsets.all(24),
-                          child: Center(child: CircularProgressIndicator()),
-                        )
-                      else if (dayItems.isEmpty)
-                        const EmptyState('Κανένα ραντεβού αυτή τη μέρα')
-                      else
-                        for (final (_, card) in dayItems)
-                          Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
-                            child: card,
-                          ),
+                      Expanded(
+                        child: Text(
+                          '${monthNames[_month.month - 1]} ${_month.year}',
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      IconButton.outlined(
+                        tooltip: 'Επόμενος μήνας',
+                        onPressed: () => _changeMonth(1),
+                        icon: const Icon(Icons.chevron_right),
+                      ),
                     ],
                   ),
-                ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      for (final w in weekdayShort)
+                        Expanded(
+                          child: Text(w,
+                              textAlign: TextAlign.center,
+                              style: const TextStyle(
+                                  fontSize: 12, fontWeight: FontWeight.w600, color: AppColors.textMuted)),
+                        ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  _MonthGrid(
+                    month: _month,
+                    today: _today,
+                    selected: _selected,
+                    byDay: byDay,
+                    extrasByDay: extrasByDay,
+                    onPick: (d) => setState(() => _selected = d),
+                  ),
+                ],
               ),
-            ],
-          );
+            );
+            final dayList = RefreshIndicator(
+              onRefresh: _reload,
+              child: ListView(
+                padding: const EdgeInsets.all(16),
+                children: [
+                  Row(
+                    children: [
+                      Expanded(
+                        child: Text(
+                          formatDayTitle(_selected) + (sameDay(_selected, _today) ? ' · Σήμερα' : ''),
+                          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+                        ),
+                      ),
+                      Text('${dayItems.length} ραντεβού',
+                          style: const TextStyle(fontSize: 13, color: AppColors.textMuted)),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  if (loading)
+                    const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  else if (dayItems.isEmpty)
+                    const EmptyState('Κανένα ραντεβού αυτή τη μέρα')
+                  else
+                    for (final (_, card) in dayItems)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 10),
+                        child: card,
+                      ),
+                ],
+              ),
+            );
+            if (wide) {
+              return Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 8, 16),
+                    child: SizedBox(width: 420, child: monthPanel),
+                  ),
+                  Expanded(child: dayList),
+                ],
+              );
+            }
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                monthPanel,
+                const Divider(height: 1, color: AppColors.border),
+                Expanded(child: dayList),
+              ],
+            );
+          });
         },
       ),
     );
@@ -723,7 +748,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(title: Text(_isNew ? 'Νέο ραντεβού' : 'Ραντεβού')),
-      body: Form(
+      body: FormWidth(child: Form(
         key: _form,
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -797,7 +822,7 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
             FormButtons(saving: _saving, onSave: _save, onDelete: _isNew ? null : _delete),
           ],
         ),
-      ),
+      )),
     );
   }
 }

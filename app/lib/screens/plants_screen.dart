@@ -4,6 +4,7 @@ import '../models/inventory.dart';
 import '../theme/app_theme.dart';
 import '../utils/format.dart';
 import '../widgets/common.dart';
+import '../widgets/layout.dart';
 import 'entity_list_screen.dart';
 
 Future<List<Plant>> loadPlants() async {
@@ -122,7 +123,7 @@ class _PlantFormScreenState extends State<PlantFormScreen> {
     final kinds = [...plantKinds, if (_kind != null && !plantKinds.contains(_kind)) _kind!];
     return Scaffold(
       appBar: AppBar(title: Text(_isNew ? 'Νέο δέντρο / φυτό' : 'Δέντρο / φυτό')),
-      body: Form(
+      body: FormWidth(child: Form(
         key: _form,
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -168,7 +169,7 @@ class _PlantFormScreenState extends State<PlantFormScreen> {
             FormButtons(saving: _saving, onSave: _save, onDelete: _isNew ? null : _delete),
           ],
         ),
-      ),
+      )),
     );
   }
 }
