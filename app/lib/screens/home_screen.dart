@@ -6,6 +6,7 @@ import '../theme/app_theme.dart';
 import 'calendar_screen.dart';
 import 'clients_screen.dart';
 import 'extras_screen.dart';
+import 'password_screen.dart';
 import 'plants_screen.dart';
 import 'remedies_screen.dart';
 import 'storage_screen.dart';
@@ -95,6 +96,11 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ],
                     ),
+                  ),
+                  IconButton(
+                    tooltip: 'Αλλαγή κωδικού',
+                    icon: const Icon(Icons.key_outlined),
+                    onPressed: () => SetPasswordScreen.open(context),
                   ),
                   IconButton(
                     tooltip: 'Αποσύνδεση',
