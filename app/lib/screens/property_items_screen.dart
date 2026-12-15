@@ -30,6 +30,7 @@ class PropertyItemsScreen<T> extends StatefulWidget {
     this.quantityHint = 'π.χ. 2',
     this.notesHint = 'Προαιρετικά',
     this.badgeOf,
+    this.leadingOf,
   });
 
   final Client client;
@@ -40,6 +41,9 @@ class PropertyItemsScreen<T> extends StatefulWidget {
   final String catalogTable; // π.χ. "tools"
   final String fkColumn; // π.χ. "tool_id"
   final IconData icon;
+
+  /// Αν επιστρέψει κάτι, μπαίνει στη θέση του εικονιδίου (π.χ. φωτογραφία).
+  final Widget? Function(T)? leadingOf;
   final Future<List<T>> Function() loadCatalog;
   final T Function(Map<String, dynamic>) fromCatalogMap;
   final String? Function(T) idOf;
@@ -254,10 +258,11 @@ class _PropertyItemsScreenState<T> extends State<PropertyItemsScreen<T>> {
             child: Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 2),
-                  child: Icon(w.icon, color: AppColors.textMuted),
-                ),
+                (item != null ? w.leadingOf?.call(item) : null) ??
+                    Padding(
+                      padding: const EdgeInsets.only(top: 2),
+                      child: Icon(w.icon, color: AppColors.textMuted),
+                    ),
                 const SizedBox(width: 14),
                 Expanded(
                   child: Column(

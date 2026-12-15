@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../models/client.dart';
 import '../models/inventory.dart';
 import '../utils/format.dart';
+import '../widgets/plant_photo.dart';
 import 'plants_screen.dart' show PlantFormScreen, loadPlants;
 import 'property_items_screen.dart';
 import 'tools_screen.dart' show ToolFormScreen, loadTools;
@@ -53,4 +54,5 @@ Widget propertyPlantsScreen(Client client) => PropertyItemsScreen<Plant>(
       quantityHint: 'π.χ. 3 δέντρα, φράχτης 20 μ.',
       notesHint: 'π.χ. πίσω αυλή, δίπλα στην πισίνα',
       badgeOf: (p) => p.pruneThisMonth ? 'Κλάδεμα αυτόν τον μήνα' : null,
+      leadingOf: (p) => p.photoUrl == null ? null : PlantPhoto(p.photoUrl, width: 44, height: 44, radius: 10),
     );
