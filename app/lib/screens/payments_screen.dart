@@ -16,12 +16,12 @@ class PaymentsScreen extends StatefulWidget {
 }
 
 class _PaymentsScreenState extends State<PaymentsScreen> {
-  late Future<List<PaymentMonth>> _future = loadPaymentMonths(widget.client.id);
+  late Future<List<PaymentMonth>> _future = loadPaymentMonths(widget.client);
   bool _changed = false;
   DateTime? _busy; // μήνας που ενημερώνεται
 
   Future<void> _reload() async {
-    final f = loadPaymentMonths(widget.client.id);
+    final f = loadPaymentMonths(widget.client);
     setState(() {
       _future = f;
     });
@@ -194,13 +194,14 @@ class _MonthCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Row(
+                // Wrap: σε στενό κινητό το «Τρέχων» πάει από κάτω αντί να μπαίνει κάτω από το κουμπί.
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 4,
+                  crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
                     Text(title, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600)),
-                    if (pm.isCurrent) ...[
-                      const SizedBox(width: 8),
-                      const Pill('Τρέχων'),
-                    ],
+                    if (pm.isCurrent) const Pill('Τρέχων'),
                   ],
                 ),
                 const SizedBox(height: 4),

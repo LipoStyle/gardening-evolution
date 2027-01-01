@@ -224,11 +224,14 @@ class _CalendarScreenState extends State<CalendarScreen> {
           if (snap.hasError) return ErrorView(error: snap.error, onRetry: _reload);
           final (appts, extras) = snap.data ?? (const <Appointment>[], const <ExtraJob>[]);
           final byDay = <int, List<Appointment>>{};
-          for (final a in appts) {
+          // Όσο φορτώνει άλλος μήνας, το snap κρατά ακόμα τα παλιά δεδομένα:
+          // δείχνουμε μόνο ό,τι ανήκει στον μήνα που βλέπεις.
+          bool inMonth(DateTime d) => d.year == _month.year && d.month == _month.month;
+          for (final a in appts.where((a) => inMonth(a.startsAt))) {
             byDay.putIfAbsent(a.startsAt.day, () => []).add(a);
           }
           final extrasByDay = <int, List<ExtraJob>>{};
-          for (final e in extras) {
+          for (final e in extras.where((e) => inMonth(e.scheduledAt))) {
             extrasByDay.putIfAbsent(e.scheduledAt.day, () => []).add(e);
           }
           final dayAppts = byDay[_selected.day] ?? const <Appointment>[];
@@ -597,10 +600,12 @@ class _AppointmentCard extends StatelessWidget {
                   ? Row(
                       children: [
                         Expanded(
+                          // Πιο φαρδύ: στο κινητό η λέξη έσπαγε σε δύο γραμμές.
+                          flex: 3,
                           child: FilledButton.icon(
                             onPressed: onVisited,
                             icon: const Icon(Icons.check, size: 18),
-                            label: const Text('Επισκέφθηκα'),
+                            label: const FittedBox(fit: BoxFit.scaleDown, child: Text('Επισκέφθηκα')),
                             style: FilledButton.styleFrom(
                               minimumSize: const Size(0, 40),
                               padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -611,6 +616,7 @@ class _AppointmentCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
+                          flex: 2,
                           child: _SmallOutlined(
                             label: 'Αναβολή',
                             color: const Color(0xFF92400E),
@@ -619,6 +625,7 @@ class _AppointmentCard extends StatelessWidget {
                         ),
                         const SizedBox(width: 8),
                         Expanded(
+                          flex: 2,
                           child: _SmallOutlined(
                             label: 'Ακύρωση',
                             color: AppColors.danger,
@@ -723,7 +730,13 @@ class _AppointmentFormScreenState extends State<AppointmentFormScreen> {
       if (_isNew) {
         await db.from('appointments').insert(data);
       } else {
-        await db.from('appointments').update(data).eq('id', widget.appointment!.id!);
+        final old = widget.appointment!;
+        await db.from('appointments').update(data).eq('id', old.id!);
+        // Αν η επίσκεψη είχε ήδη μετρηθεί, το μέτρημα ακολουθεί τη νέα μέρα/πελάτη.
+        if (old.status == 'visited' && (old.clientId != _clientId || !sameDay(old.startsAt, startsAt))) {
+          await removeCompletedVisit(old.clientId, old.startsAt);
+          await addCompletedVisit(_clientId!, startsAt);
+        }
       }
       if (mounted) Navigator.pop(context, true);
     } catch (e) {

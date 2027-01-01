@@ -75,12 +75,16 @@ class _JobsScreenState extends State<JobsScreen> {
           action: SnackBarAction(
             label: 'Αναίρεση',
             onPressed: () async {
-              await db.from('client_jobs').insert({
-                'client_id': widget.client.id,
-                'text': job['text'],
-                'created_at': job['created_at'],
-              });
-              _reload();
+              try {
+                await db.from('client_jobs').insert({
+                  'client_id': widget.client.id,
+                  'text': job['text'],
+                  'created_at': job['created_at'],
+                });
+                if (mounted) await _reload();
+              } catch (e) {
+                if (mounted) showError(context, e);
+              }
             },
           ),
         ),

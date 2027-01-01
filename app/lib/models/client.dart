@@ -49,6 +49,7 @@ class Client {
     this.subscription,
     this.maxVisits,
     this.preferredDays = const [],
+    this.createdAt,
   });
 
   final String id;
@@ -61,6 +62,9 @@ class Client {
   final int? maxVisits;
   final List<String> preferredDays;
 
+  /// Πότε καταχωρήθηκε ο πελάτης (null αν η βάση δεν το έχει).
+  final DateTime? createdAt;
+
   factory Client.fromMap(Map<String, dynamic> m) {
     return Client(
       id: m['id'] as String,
@@ -72,6 +76,7 @@ class Client {
       subscription: m['subscription'] as num?,
       maxVisits: (m['max_visits'] as num?)?.toInt(),
       preferredDays: (m['preferred_days'] as List?)?.map((e) => e.toString()).toList() ?? const [],
+      createdAt: DateTime.tryParse('${m['created_at']}')?.toLocal(),
     );
   }
 

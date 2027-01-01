@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../utils/format.dart';
@@ -114,7 +116,7 @@ class MapPlant {
 
   final String id;
   int x, y, w, h;
-  final Plant? plant;
+  Plant? plant;
   final String? label;
   final String? notes;
   List<PlantTask> tasks;
@@ -123,6 +125,12 @@ class MapPlant {
   int get pendingCount => tasks.where((t) => !t.done).length;
 
   bool covers(int cx, int cy) => cx >= x && cx < x + w && cy >= y && cy < y + h;
+
+  /// Θέση και μέγεθος (x, y, w, h) ώστε το φυτό να χωράει σε χάρτη cols × rows.
+  (int, int, int, int) fittedTo(int cols, int rows) {
+    final nw = math.min(w, cols), nh = math.min(h, rows);
+    return (math.min(x, cols - nw), math.min(y, rows - nh), nw, nh);
+  }
 
   /// Φορτώνεται με select('*, plants(*), garden_plant_tasks(*)')
   factory MapPlant.fromMap(Map<String, dynamic> m) {

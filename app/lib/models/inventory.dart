@@ -138,11 +138,22 @@ class Remedy {
         'notes': notes,
       };
 
-  bool get isExpired => expiryDate != null && expiryDate!.isBefore(DateTime.now());
+  /// Μέρες μέχρι τη λήξη (0 = λήγει σήμερα, αρνητικό = έχει λήξει).
+  int? get _daysLeft {
+    final e = expiryDate;
+    if (e == null) return null;
+    final now = DateTime.now();
+    return DateTime.utc(e.year, e.month, e.day).difference(DateTime.utc(now.year, now.month, now.day)).inDays;
+  }
+
+  /// Έληξε: η ημέρα λήξης έχει περάσει. Τη μέρα που λήγει ισχύει ακόμα.
+  bool get isExpired => (_daysLeft ?? 0) < 0;
 
   /// Λήγει μέσα στους επόμενους 3 μήνες.
-  bool get expiresSoon =>
-      expiryDate != null && !isExpired && expiryDate!.difference(DateTime.now()).inDays <= 90;
+  bool get expiresSoon {
+    final d = _daysLeft;
+    return d != null && d >= 0 && d <= 90;
+  }
 }
 
 // ---------------------------------------------------------------- Δέντρα & Φυτά

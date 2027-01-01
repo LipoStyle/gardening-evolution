@@ -65,6 +65,7 @@ class _GardenMapScreenState extends State<GardenMapScreen> {
   }
 
   Future<void> _load() async {
+    if (!mounted) return;
     setState(() {
       _loading = true;
       _error = null;
@@ -314,6 +315,7 @@ class _GardenMapScreenState extends State<GardenMapScreen> {
         'updated_at': DateTime.now().toUtc().toIso8601String(),
       }).eq('id', map.id);
       _dirty = false;
+      if (!mounted) return;
       setState(() {
         map.cells = cleared;
         if (withPlants) _plants = [];
@@ -339,6 +341,13 @@ class _GardenMapScreenState extends State<GardenMapScreen> {
     if (cols == map.cols && rows == map.rows) return;
     await _saveCells();
     try {
+      // Πρώτα τα φυτά που θα έμεναν έξω: έρχονται στην άκρη του νέου χάρτη,
+      // ώστε να μη χαθούν μαζί με τις εργασίες τους.
+      for (final p in _plants) {
+        final (x, y, w, h) = p.fittedTo(cols, rows);
+        if (x == p.x && y == p.y && w == p.w && h == p.h) continue;
+        await db.from('garden_map_plants').update({'x': x, 'y': y, 'w': w, 'h': h}).eq('id', p.id);
+      }
       await db.from('garden_maps').update({
         'cols': cols,
         'rows': rows,
@@ -987,7 +996,7 @@ class _SizeDialogState extends State<_SizeDialog> {
             decoration: const InputDecoration(labelText: 'Μήκος (μ.)'),
           ),
           const SizedBox(height: 10),
-          const Text('Αν μικρύνει, χάνεται ό,τι ήταν δεξιά ή κάτω από το νέο όριο.',
+          const Text('Αν μικρύνει, χάνεται το έδαφος δεξιά ή κάτω από το νέο όριο. Τα φυτά έρχονται στην άκρη.',
               style: TextStyle(fontSize: 12, color: AppColors.textMuted)),
         ],
       ),
@@ -1030,6 +1039,7 @@ class _AddPlantSheetState extends State<_AddPlantSheet> {
   String _q = '';
   Plant? _picked;
   int _w = 1, _h = 1;
+  bool _missingName = false;
   final _label = TextEditingController();
   final _notes = TextEditingController();
 
@@ -1093,9 +1103,9 @@ class _AddPlantSheetState extends State<_AddPlantSheet> {
                 );
               }
               if (!snap.hasData) return const Center(child: CircularProgressIndicator());
-              final q = _q.trim().toLowerCase();
+              final q = normalizeGreek(_q);
               final list = snap.data!
-                  .where((p) => q.isEmpty || '${p.name} ${p.kind ?? ''} ${p.scientificName ?? ''}'.toLowerCase().contains(q))
+                  .where((p) => q.isEmpty || normalizeGreek('${p.name} ${p.kind ?? ''} ${p.scientificName ?? ''}').contains(q))
                   .toList();
               return ListView(
                 children: [
@@ -1164,7 +1174,11 @@ class _AddPlantSheetState extends State<_AddPlantSheet> {
         TextField(
           controller: _label,
           textCapitalization: TextCapitalization.sentences,
+          onChanged: (_) {
+            if (_missingName) setState(() => _missingName = false);
+          },
           decoration: InputDecoration(
+            errorText: _missingName ? 'Γράψε όνομα για το φυτό' : null,
             labelText: custom ? 'Όνομα φυτού' : 'Όνομα στον χάρτη (προαιρετικό)',
             hintText: custom ? 'π.χ. Αγιόκλημα' : 'π.χ. Λεμονιά δίπλα στην πόρτα',
           ),
@@ -1183,9 +1197,8 @@ class _AddPlantSheetState extends State<_AddPlantSheet> {
           label: const Text('Τοποθέτηση στον χάρτη'),
           onPressed: () {
             if (custom && _label.text.trim().isEmpty) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Γράψε όνομα για το φυτό')),
-              );
+              // Μέσα στο πεδίο: ένα snackbar θα κρυβόταν πίσω από αυτό το φύλλο.
+              setState(() => _missingName = true);
               return;
             }
             Navigator.pop(context, _NewPlant(custom ? null : _picked, _w, _h, _label.text, _notes.text));
@@ -1325,6 +1338,21 @@ class _MapPlantScreenState extends State<MapPlantScreen> {
     if (d != null) setState(() => _due = d);
   }
 
+  /// Ο οδηγός φροντίδας από το αρχείο. Μετά από αλλαγή τον ξαναφορτώνουμε,
+  /// αλλιώς ένα δεύτερο άνοιγμα θα έγραφε πάλι τα παλιά στοιχεία.
+  Future<void> _openGuide(Plant plant) async {
+    final changed = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(builder: (_) => PlantFormScreen(plant: plant)),
+    );
+    if (changed != true) return;
+    try {
+      final row = await db.from('plants').select().eq('id', plant.id!).maybeSingle();
+      if (mounted) setState(() => p.plant = row == null ? null : Plant.fromMap(row));
+    } catch (e) {
+      if (mounted) showError(context, e);
+    }
+  }
+
   Future<void> _resize() async {
     var w = p.w, h = p.h;
     final ok = await showDialog<bool>(
@@ -1432,8 +1460,7 @@ class _MapPlantScreenState extends State<MapPlantScreen> {
                     if (plant?.id != null)
                       TextButton.icon(
                         style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                        onPressed: () => Navigator.of(context)
-                            .push(MaterialPageRoute(builder: (_) => PlantFormScreen(plant: plant))),
+                        onPressed: () => _openGuide(plant!),
                         icon: const Icon(Icons.menu_book_outlined, size: 18),
                         label: const Text('Οδηγός φροντίδας'),
                       ),
