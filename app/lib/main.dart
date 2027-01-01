@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'screens/app_shell.dart';
@@ -36,6 +37,15 @@ class GardeningApp extends StatelessWidget {
       title: 'Gardening Evolution',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light(),
+      // Ελληνικά στα έτοιμα παράθυρα του Flutter (ημερομηνία, ώρα, κουμπιά).
+      locale: const Locale('el'),
+      supportedLocales: const [Locale('el')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // Η εφαρμογή δείχνει παντού 24ωρη ώρα, άρα και η επιλογή ώρας.
+      builder: (context, child) => MediaQuery(
+        data: MediaQuery.of(context).copyWith(alwaysUse24HourFormat: true),
+        child: child!,
+      ),
       home: const AuthGate(),
     );
   }

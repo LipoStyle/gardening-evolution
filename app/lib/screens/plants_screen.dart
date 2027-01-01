@@ -162,24 +162,14 @@ class _PlantFormScreenState extends State<PlantFormScreen> {
   }
 
   Future<void> _pasteLink() async {
-    final ctrl = TextEditingController(text: isStoredPhoto(_photo) ? '' : _photo);
-    final url = await showDialog<String>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Σύνδεσμος φωτογραφίας'),
-        content: TextField(
-          controller: ctrl,
-          autofocus: true,
-          keyboardType: TextInputType.url,
-          decoration: const InputDecoration(hintText: 'https://…/φωτογραφία.jpg'),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Άκυρο')),
-          FilledButton(onPressed: () => Navigator.pop(context, ctrl.text.trim()), child: const Text('OK')),
-        ],
-      ),
-    );
-    ctrl.dispose();
+    final url = (await showTextDialog(
+      context,
+      title: 'Σύνδεσμος φωτογραφίας',
+      initial: isStoredPhoto(_photo) ? null : _photo,
+      hint: 'https://…/φωτογραφία.jpg',
+      keyboardType: TextInputType.url,
+    ))
+        ?.trim();
     if (url == null || url.isEmpty || !mounted) return;
     if (!url.startsWith('http://') && !url.startsWith('https://')) {
       showError(context, 'Ο σύνδεσμος πρέπει να ξεκινά με https://');

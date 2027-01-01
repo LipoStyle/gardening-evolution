@@ -500,19 +500,21 @@ Future<String?> showTextDialog(
   String? initial,
   String? hint,
   bool multiline = false,
+  TextInputType? keyboardType,
 }) {
   return showDialog<String>(
     context: context,
-    builder: (_) => _TextDialog(title: title, initial: initial, hint: hint, multiline: multiline),
+    builder: (_) => _TextDialog(title: title, initial: initial, hint: hint, multiline: multiline, keyboardType: keyboardType),
   );
 }
 
 class _TextDialog extends StatefulWidget {
-  const _TextDialog({required this.title, this.initial, this.hint, required this.multiline});
+  const _TextDialog({required this.title, this.initial, this.hint, required this.multiline, this.keyboardType});
   final String title;
   final String? initial;
   final String? hint;
   final bool multiline;
+  final TextInputType? keyboardType;
 
   @override
   State<_TextDialog> createState() => _TextDialogState();
@@ -536,7 +538,11 @@ class _TextDialogState extends State<_TextDialog> {
         autofocus: true,
         minLines: widget.multiline ? 2 : 1,
         maxLines: widget.multiline ? 6 : 1,
-        textCapitalization: TextCapitalization.sentences,
+        keyboardType: widget.keyboardType,
+        // Στους συνδέσμους όχι κεφαλαίο στην αρχή («Https://»).
+        textCapitalization: widget.keyboardType == TextInputType.url
+            ? TextCapitalization.none
+            : TextCapitalization.sentences,
         decoration: InputDecoration(hintText: widget.hint),
         onSubmitted: widget.multiline ? null : (v) => Navigator.pop(context, v),
       ),

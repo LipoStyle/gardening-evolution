@@ -25,7 +25,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Future<List<Appointment>> _loadToday() async {
     final now = DateTime.now();
     final from = DateTime(now.year, now.month, now.day);
-    final to = from.add(const Duration(days: 1));
+    final to = DateTime(now.year, now.month, now.day + 1);
     final rows = await db
         .from('appointments')
         .select('*, clients(*)')
@@ -85,7 +85,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     builder: (context, s) => _Kpi(
                       icon: Icons.event_outlined,
                       label: 'Ραντεβού σήμερα',
-                      value: s.hasData ? '${s.data!.length}' : (s.hasError ? '—' : null),
+                      value: s.hasData ? '${s.data!.where((a) => a.isActive).length}' : (s.hasError ? '—' : null),
                     ),
                   ),
                   FutureBuilder<int?>(

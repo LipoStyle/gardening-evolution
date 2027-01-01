@@ -3,6 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../models/client.dart';
+import '../services/payments.dart' show buildPaymentMonths;
 import '../theme/app_theme.dart';
 import 'calendar_screen.dart' show AppointmentFormScreen;
 import 'client_form_screen.dart';
@@ -352,12 +353,11 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
   }
 
   Widget _stats(Client c, _Details d) {
-    final pay = _currentRow(d.payments);
-    final paid = pay?['paid'] == true;
+    // Ίδιοι μήνες με τη σελίδα Πληρωμές, ώστε να συμφωνούν οι αριθμοί.
+    final months = buildPaymentMonths(d.payments, clientSince: c.billingSince);
+    final paid = months.any((m) => m.isCurrent && m.paid);
     // Παλιότεροι μήνες που έμειναν απλήρωτοι.
-    final olderUnpaid = d.payments
-        .where((r) => r['paid'] != true && !_isCurrentMonth(r['month']))
-        .length;
+    final olderUnpaid = months.where((m) => !m.paid && !m.isCurrent).length;
     final visit = _currentRow(d.visits);
     final done = (visit?['completed_dates'] as List?)?.length ?? 0;
     final max = c.maxVisits ?? 0;
@@ -389,19 +389,17 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
                 Row(
                   children: [
                     Icon(
-                      pay == null ? Icons.remove : (paid ? Icons.check : Icons.close),
+                      paid ? Icons.check : Icons.close,
                       size: 18,
                       color: paid ? AppColors.green : AppColors.danger,
                     ),
                     const SizedBox(width: 6),
                     Text(
-                      pay == null ? 'Χωρίς εγγραφή' : (paid ? 'Πληρώθηκε' : 'Απλήρωτο'),
+                      paid ? 'Πληρώθηκε' : 'Απλήρωτο',
                       style: TextStyle(
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
-                        color: pay == null
-                            ? AppColors.textMuted
-                            : (paid ? AppColors.green : AppColors.danger),
+                        color: paid ? AppColors.green : AppColors.danger,
                       ),
                     ),
                   ],

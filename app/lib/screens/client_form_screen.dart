@@ -5,6 +5,7 @@ import 'package:flutter/services.dart' show FilteringTextInputFormatter;
 
 import '../models/client.dart';
 import '../theme/app_theme.dart';
+import '../utils/format.dart' show isoDate;
 import '../widgets/common.dart';
 import '../widgets/layout.dart';
 
@@ -31,6 +32,7 @@ class _ClientFormScreenState extends State<ClientFormScreen> {
     for (final d in widget.client?.preferredDays ?? const <String>[])
       dayCodes.firstWhere((c) => c.toLowerCase() == d.toLowerCase(), orElse: () => d),
   };
+  late DateTime? _start = widget.client?.startDate;
   bool _saving = false;
 
   bool get _isNew => widget.client == null;
@@ -65,17 +67,28 @@ class _ClientFormScreenState extends State<ClientFormScreen> {
       preferredDays: [for (final c in dayCodes) if (_days.contains(c)) c],
     );
 
+    final data = {
+      ...client.toMap(),
+      // Μόνο αν άλλαξε, ώστε η φόρμα να δουλεύει και χωρίς το 010_client_start_date.sql.
+      if (_start != widget.client?.startDate) 'start_date': _start == null ? null : isoDate(_start!),
+    };
+
     try {
       if (_isNew) {
-        await db.from('clients').insert(client.toMap());
+        await db.from('clients').insert(data);
       } else {
-        await db.from('clients').update(client.toMap()).eq('id', widget.client!.id);
+        await db.from('clients').update(data).eq('id', widget.client!.id);
       }
       if (mounted) Navigator.pop(context, true);
     } catch (e) {
       if (mounted) {
         setState(() => _saving = false);
-        showError(context, e);
+        showError(
+          context,
+          '$e'.contains('start_date')
+              ? 'Για την έναρξη συνεργασίας τρέξε πρώτα το supabase/010_client_start_date.sql στη Supabase.'
+              : e,
+        );
       }
     }
   }
@@ -142,6 +155,11 @@ class _ClientFormScreenState extends State<ClientFormScreen> {
                   ),
                 ),
               ],
+            ),
+            DateInput(
+              label: 'Έναρξη συνεργασίας (κενό = μήνας καταχώρησης)',
+              value: _start,
+              onChanged: (v) => setState(() => _start = v),
             ),
             Labeled(
               'Προτιμώμενες μέρες (προαιρετικά)',

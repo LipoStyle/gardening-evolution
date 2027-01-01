@@ -1,3 +1,4 @@
+import '../models/client.dart';
 import '../utils/format.dart' show parseMonthValue;
 import '../widgets/common.dart' show db;
 import 'visits.dart' show visitDateValue, visitMonthValue;
@@ -12,7 +13,7 @@ class PaymentMonth {
     this.paymentDate,
   });
 
-  /// null = δεν υπάρχει ακόμα γραμμή στη βάση (π.χ. τρέχων μήνας).
+  /// null = δεν υπάρχει ακόμα γραμμή στη βάση (μήνας που δεν πληρώθηκε).
   final String? id;
 
   /// 1η μέρα του μήνα, για ταξινόμηση και εμφάνιση.
@@ -31,10 +32,25 @@ class PaymentMonth {
   }
 }
 
-/// Όλοι οι μήνες με εγγραφή πληρωμής + ο τρέχων, από τον νεότερο στον παλαιότερο.
-Future<List<PaymentMonth>> loadPaymentMonths(String clientId) async {
-  final rows = await db.from('client_payments').select().eq('client_id', clientId);
-  final now = DateTime.now();
+/// Από αυτόν τον μήνα και μετά εμφανίζονται ΟΛΟΙ οι μήνες, πληρωμένοι ή όχι.
+final paymentsStart = DateTime(2026, 11);
+
+Future<List<PaymentMonth>> loadPaymentMonths(Client client) async {
+  final rows = await db.from('client_payments').select().eq('client_id', client.id);
+  return buildPaymentMonths(rows, clientSince: client.billingSince);
+}
+
+/// Όλοι οι μήνες του πελάτη, από τον νεότερο στον παλαιότερο.
+///
+/// Στη βάση γράφεται γραμμή μόνο όταν πληρωθεί ένας μήνας, άρα οι μήνες χωρίς
+/// γραμμή συμπληρώνονται εδώ ως απλήρωτοι: από τον Νοέμβριο 2026 ή, για
+/// νεότερους πελάτες, από την έναρξη της συνεργασίας ([clientSince]), μέχρι σήμερα.
+List<PaymentMonth> buildPaymentMonths(
+  List<Map<String, dynamic>> rows, {
+  DateTime? clientSince,
+  DateTime? today,
+}) {
+  final now = today ?? DateTime.now();
   final current = DateTime(now.year, now.month);
 
   final byMonth = <DateTime, PaymentMonth>{};
@@ -55,10 +71,19 @@ Future<List<PaymentMonth>> loadPaymentMonths(String clientId) async {
     if (existing == null || (!existing.paid && pm.paid)) byMonth[month] = pm;
   }
 
-  byMonth.putIfAbsent(
-    current,
-    () => PaymentMonth(month: current, monthValue: visitMonthValue(current), paid: false),
-  );
+  // Πρώτος μήνας: αν υπάρχει εγγραφή πριν την καταχώρηση του πελάτη, μετράει εκείνη.
+  var start = paymentsStart;
+  if (clientSince != null) {
+    final since = DateTime(clientSince.year, clientSince.month);
+    if (since.isAfter(start)) start = since;
+  }
+  for (final m in byMonth.keys) {
+    if (m.isBefore(start) && !m.isBefore(paymentsStart)) start = m;
+  }
+  if (start.isAfter(current)) start = current;
+  for (var m = start; !m.isAfter(current); m = DateTime(m.year, m.month + 1)) {
+    byMonth.putIfAbsent(m, () => PaymentMonth(month: m, monthValue: visitMonthValue(m), paid: false));
+  }
 
   return byMonth.values.toList()..sort((a, b) => b.month.compareTo(a.month));
 }

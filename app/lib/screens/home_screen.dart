@@ -21,7 +21,7 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   final _db = Supabase.instance.client;
-  late final Future<int> _clientCount;
+  late Future<int> _clientCount = _countClients();
   late Future<int?> _extrasDone = _countExtras();
 
   /// Πόσα έξτρα έγιναν αυτόν τον μήνα (null αν ο πίνακας δεν υπάρχει ακόμα).
@@ -34,12 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  @override
-  void initState() {
-    super.initState();
-    // Πρώτη πραγματική ανάγνωση από τη βάση: πόσοι πελάτες υπάρχουν.
-    _clientCount = _db.from('clients').count(CountOption.exact);
-  }
+  Future<int> _countClients() => _db.from('clients').count(CountOption.exact);
 
   String get _greeting => DateTime.now().hour < 12 ? 'Καλημέρα,' : 'Καλησπέρα,';
 
@@ -128,7 +123,14 @@ class _HomeScreenState extends State<HomeScreen> {
                       subtitle: snap.hasData
                           ? '${snap.data} ενεργοί'
                           : (snap.hasError ? 'Σφάλμα φόρτωσης' : 'Φόρτωση…'),
-                      onTap: () => _open(const ClientsScreen()),
+                      onTap: () async {
+                        await Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ClientsScreen()));
+                        if (mounted) {
+                          setState(() {
+                            _clientCount = _countClients();
+                          });
+                        }
+                      },
                     ),
                   ),
                   _DashboardTile(

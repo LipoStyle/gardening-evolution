@@ -472,6 +472,11 @@ class _ExtraFormScreenState extends State<ExtraFormScreen> {
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
                 decoration: const InputDecoration(hintText: 'π.χ. 80'),
+                validator: (v) {
+                  final t = (v ?? '').trim();
+                  if (t.isEmpty) return null;
+                  return num.tryParse(t.replaceAll(',', '.')) == null ? 'Μη έγκυρο ποσό' : null;
+                },
               ),
             ),
             TextInput(label: 'Σημειώσεις', controller: _notes, lines: 3),
