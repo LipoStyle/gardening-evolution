@@ -354,7 +354,7 @@ class _ClientDetailScreenState extends State<ClientDetailScreen> {
 
   Widget _stats(Client c, _Details d) {
     // Ίδιοι μήνες με τη σελίδα Πληρωμές, ώστε να συμφωνούν οι αριθμοί.
-    final months = buildPaymentMonths(d.payments, clientSince: c.createdAt);
+    final months = buildPaymentMonths(d.payments, clientSince: c.billingSince);
     final paid = months.any((m) => m.isCurrent && m.paid);
     // Παλιότεροι μήνες που έμειναν απλήρωτοι.
     final olderUnpaid = months.where((m) => !m.paid && !m.isCurrent).length;

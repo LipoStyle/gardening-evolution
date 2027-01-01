@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:gardening_app/models/client.dart';
 import 'package:gardening_app/models/garden.dart';
 import 'package:gardening_app/models/inventory.dart';
 import 'package:gardening_app/services/payments.dart';
@@ -47,6 +48,11 @@ void main() {
     test('νέος πελάτης ξεκινά από τον μήνα που μπήκε', () {
       expect(months([], since: DateTime(2026, 12, 20)), ['1/2027', '12/2026']);
       expect(months([row('November 2026')], since: DateTime(2027, 1, 1)), ['1/2027', '12/2026', '11/2026 ok']);
+    });
+    test('η έναρξη συνεργασίας υπερισχύει της καταχώρησης', () {
+      final m = {'id': 'c', 'created_at': '2026-12-10T10:00:00Z'};
+      expect(Client.fromMap(m).billingSince!.month, 12);
+      expect(Client.fromMap({...m, 'start_date': '2027-01-04'}).billingSince, DateTime(2027, 1, 4));
     });
     test('παλιότερες εγγραφές μένουν, χωρίς να γεμίζουν κενά πριν τον Νοέμβριο', () {
       expect(months([row('August 2026', paid: false)]), ['1/2027', '12/2026', '11/2026', '8/2026']);

@@ -50,6 +50,7 @@ class Client {
     this.maxVisits,
     this.preferredDays = const [],
     this.createdAt,
+    this.startDate,
   });
 
   final String id;
@@ -65,6 +66,12 @@ class Client {
   /// Πότε καταχωρήθηκε ο πελάτης (null αν η βάση δεν το έχει).
   final DateTime? createdAt;
 
+  /// Έναρξη συνεργασίας, αν την έχεις γράψει (στήλη από το 010_client_start_date.sql).
+  final DateTime? startDate;
+
+  /// Από πότε μετράνε οι πληρωμές: η έναρξη συνεργασίας ή, αν λείπει, η καταχώρηση.
+  DateTime? get billingSince => startDate ?? createdAt;
+
   factory Client.fromMap(Map<String, dynamic> m) {
     return Client(
       id: m['id'] as String,
@@ -77,6 +84,7 @@ class Client {
       maxVisits: (m['max_visits'] as num?)?.toInt(),
       preferredDays: (m['preferred_days'] as List?)?.map((e) => e.toString()).toList() ?? const [],
       createdAt: DateTime.tryParse('${m['created_at']}')?.toLocal(),
+      startDate: DateTime.tryParse('${m['start_date']}'),
     );
   }
 

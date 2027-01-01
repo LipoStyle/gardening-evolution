@@ -37,14 +37,14 @@ final paymentsStart = DateTime(2026, 11);
 
 Future<List<PaymentMonth>> loadPaymentMonths(Client client) async {
   final rows = await db.from('client_payments').select().eq('client_id', client.id);
-  return buildPaymentMonths(rows, clientSince: client.createdAt);
+  return buildPaymentMonths(rows, clientSince: client.billingSince);
 }
 
 /// Όλοι οι μήνες του πελάτη, από τον νεότερο στον παλαιότερο.
 ///
 /// Στη βάση γράφεται γραμμή μόνο όταν πληρωθεί ένας μήνας, άρα οι μήνες χωρίς
 /// γραμμή συμπληρώνονται εδώ ως απλήρωτοι: από τον Νοέμβριο 2026 ή, για
-/// νεότερους πελάτες, από τον μήνα που μπήκαν ([clientSince]), μέχρι σήμερα.
+/// νεότερους πελάτες, από την έναρξη της συνεργασίας ([clientSince]), μέχρι σήμερα.
 List<PaymentMonth> buildPaymentMonths(
   List<Map<String, dynamic>> rows, {
   DateTime? clientSince,
