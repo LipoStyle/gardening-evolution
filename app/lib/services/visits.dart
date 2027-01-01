@@ -95,7 +95,15 @@ Future<void> markCancelled(Appointment a) => _setStatus(a, 'cancelled');
 
 /// Αναβλήθηκε: το παλιό μένει ως «Αναβλήθηκε» και φτιάχνεται νέο ραντεβού
 /// στη νέα ημερομηνία, με την ίδια δουλειά και σημειώσεις.
+/// Αν η νέα μέρα είναι νωρίτερα δεν είναι αναβολή: απλώς αλλάζει η ώρα του
+/// ραντεβού, ώστε να μη δείχνει ο πελάτης ότι επείγει.
 Future<void> postpone(Appointment a, DateTime newStart) async {
+  if (newStart.isBefore(a.startsAt) && !sameDay(newStart, a.startsAt)) {
+    await db
+        .from('appointments')
+        .update({'starts_at': newStart.toUtc().toIso8601String()}).eq('id', a.id!);
+    return;
+  }
   await db.from('appointments').insert(
         Appointment(clientId: a.clientId, startsAt: newStart, job: a.job, notes: a.notes).toMap(),
       );

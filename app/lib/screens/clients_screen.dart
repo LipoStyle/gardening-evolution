@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../models/client.dart';
+import '../services/urgency.dart';
 import '../theme/app_theme.dart';
 import '../widgets/common.dart' show AddAction;
+import '../widgets/smoke_glow.dart';
 import 'client_detail_screen.dart';
 import 'client_form_screen.dart';
 
@@ -16,6 +18,7 @@ class ClientsScreen extends StatefulWidget {
 
 class _ClientsScreenState extends State<ClientsScreen> {
   late Future<List<Client>> _future;
+  Map<String, Urgency>? _urgencies; // null = δεν ξέρουμε (ακόμα), άρα χωρίς χρώμα
   String _query = '';
   String? _city; // κλειδί πόλης (cityKey), null = όλες οι περιοχές
 
@@ -23,6 +26,17 @@ class _ClientsScreenState extends State<ClientsScreen> {
   void initState() {
     super.initState();
     _future = _load();
+    _loadUrgencies();
+  }
+
+  /// Τα χρώματα φορτώνουν ξεχωριστά: αν αποτύχουν, η λίστα ανοίγει κανονικά
+  /// χωρίς φωτισμό, αντί να δείχνει πράσινο χωρίς να το ξέρουμε.
+  Future<void> _loadUrgencies() async {
+    Map<String, Urgency>? result;
+    try {
+      result = await loadUrgencies();
+    } catch (_) {}
+    if (mounted) setState(() => _urgencies = result);
   }
 
   Future<List<Client>> _load() async {
@@ -33,12 +47,18 @@ class _ClientsScreenState extends State<ClientsScreen> {
   /// Ανοίγει μια σελίδα και ανανεώνει τη λίστα αν εκείνη επιστρέψει true.
   Future<void> _openPage(Widget page) async {
     final changed = await Navigator.of(context).push<bool>(MaterialPageRoute(builder: (_) => page));
-    if (changed == true) _refresh();
+    if (!mounted) return;
+    if (changed == true) {
+      _refresh();
+    } else {
+      _loadUrgencies(); // μπορεί να γράφτηκε επίσκεψη στη σελίδα του πελάτη
+    }
   }
 
   Future<void> _refresh() async {
     final f = _load();
     setState(() { _future = f; });
+    _loadUrgencies();
     await f;
   }
 
@@ -153,8 +173,9 @@ class _ClientsScreenState extends State<ClientsScreen> {
                         mainAxisExtent: 188,
                       ),
                       itemCount: shown.length,
-                      itemBuilder: (context, i) => _ClientCard(
+                      itemBuilder: (context, i) => ClientCard(
                         client: shown[i],
+                        urgency: _urgencies == null ? null : _urgencies![shown[i].id] ?? Urgency.ok,
                         onTap: () => _openPage(ClientDetailScreen(client: shown[i])),
                       ),
                     ),
@@ -168,13 +189,22 @@ class _ClientsScreenState extends State<ClientsScreen> {
   }
 }
 
-class _ClientCard extends StatelessWidget {
-  const _ClientCard({required this.client, required this.onTap});
+class ClientCard extends StatelessWidget {
+  const ClientCard({super.key, required this.client, required this.urgency, required this.onTap});
   final Client client;
+
+  /// null = άγνωστο, η κάρτα μένει χωρίς φωτισμό.
+  final Urgency? urgency;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
+    final (glow, status) = switch (urgency) {
+      Urgency.ok => (const Color(0xFF22A34A), 'Όλα εντάξει'),
+      Urgency.postponed => (const Color(0xFFF97316), 'Έχει αναβολή'),
+      Urgency.urgent => (const Color(0xFFDC2626), 'Επείγει'),
+      null => (null, null),
+    };
     return Material(
       color: AppColors.surface,
       shape: RoundedRectangleBorder(
@@ -182,67 +212,74 @@ class _ClientCard extends StatelessWidget {
         side: const BorderSide(color: AppColors.border),
       ),
       clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              CircleAvatar(
-                radius: 22,
-                backgroundColor: client.color,
-                child: Text(
-                  client.initials,
-                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15),
-                ),
-              ),
-              const SizedBox(height: 10),
-              // Το κείμενο παίρνει όσο χώρο περισσεύει και κόβεται με «…»
-              // αντί να ξεχειλίζει, όποιο κι αν είναι το μέγεθος γραμματοσειράς.
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        client.fullName,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.25),
-                      ),
+      child: SmokeGlow(
+        color: glow,
+        seed: client.id.hashCode,
+        child: InkWell(
+          onTap: onTap,
+          child: Semantics(
+            label: status,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: 22,
+                    backgroundColor: client.color,
+                    child: Text(
+                      client.initials,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600, fontSize: 15),
                     ),
-                    const SizedBox(height: 2),
-                    Row(
+                  ),
+                  const SizedBox(height: 10),
+                  // Το κείμενο παίρνει όσο χώρο περισσεύει και κόβεται με «…»
+                  // αντί να ξεχειλίζει, όποιο κι αν είναι το μέγεθος γραμματοσειράς.
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Icon(Icons.place_outlined, size: 14, color: AppColors.textMuted),
-                        const SizedBox(width: 4),
-                        Expanded(
+                        Flexible(
                           child: Text(
-                            client.cityLabel.isEmpty ? '—' : client.cityLabel,
-                            maxLines: 1,
+                            client.fullName,
+                            maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+                            style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.25),
                           ),
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            const Icon(Icons.place_outlined, size: 14, color: AppColors.textMuted),
+                            const SizedBox(width: 4),
+                            Expanded(
+                              child: Text(
+                                client.cityLabel.isEmpty ? '—' : client.cityLabel,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontSize: 13, color: AppColors.textMuted),
+                              ),
+                            ),
+                          ],
                         ),
                       ],
                     ),
-                  ],
-                ),
+                  ),
+                  const SizedBox(height: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: AppColors.greenSoft,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      client.subscriptionLabel,
+                      style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.green),
+                    ),
+                  ),
+                ],
               ),
-              const SizedBox(height: 8),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                decoration: BoxDecoration(
-                  color: AppColors.greenSoft,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  client.subscriptionLabel,
-                  style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: AppColors.green),
-                ),
-              ),
-            ],
+            ),
           ),
         ),
       ),
