@@ -3,6 +3,7 @@ import 'package:gardening_app/models/client.dart';
 import 'package:gardening_app/models/garden.dart';
 import 'package:gardening_app/models/inventory.dart';
 import 'package:gardening_app/services/payments.dart';
+import 'package:gardening_app/services/urgency.dart';
 
 void main() {
   group('Λήξη φαρμάκου', () {
@@ -56,6 +57,35 @@ void main() {
     });
     test('παλιότερες εγγραφές μένουν, χωρίς να γεμίζουν κενά πριν τον Νοέμβριο', () {
       expect(months([row('August 2026', paid: false)]), ['1/2027', '12/2026', '11/2026', '8/2026']);
+    });
+  });
+
+  group('Χρώμα επείγοντος πελάτη', () {
+    Urgency at(DateTime today, List<DateTime> postponed, [List<DateTime> visits = const []]) =>
+        urgencyOf(postponed: postponed, visits: visits, today: today);
+    final jan4 = DateTime(2027, 1, 4, 9);
+
+    test('χωρίς αναβολή είναι πράσινο', () {
+      expect(at(DateTime(2027, 1, 20), []), Urgency.ok);
+    });
+    test('πορτοκαλί ως την 4η μέρα, κόκκινο από την 5η', () {
+      expect(at(DateTime(2027, 1, 2), [jan4]), Urgency.postponed);
+      expect(at(DateTime(2027, 1, 8, 23), [jan4]), Urgency.postponed);
+      expect(at(DateTime(2027, 1, 9, 0), [jan4]), Urgency.urgent);
+    });
+    test('δεύτερη αναβολή δεν μηδενίζει το μέτρημα', () {
+      expect(at(DateTime(2027, 1, 9), [DateTime(2027, 1, 8), jan4]), Urgency.urgent);
+    });
+    test('η επίσκεψη το ξανακάνει πράσινο, μια παλιότερη όχι', () {
+      expect(at(DateTime(2027, 1, 9), [jan4], [DateTime(2027, 1, 7)]), Urgency.ok);
+      expect(at(DateTime(2027, 1, 9), [jan4], [DateTime(2027, 1, 4)]), Urgency.ok);
+      expect(at(DateTime(2027, 1, 9), [jan4], [DateTime(2026, 12, 30)]), Urgency.urgent);
+    });
+    test('νέα αναβολή μετά από επίσκεψη μετράει από την αρχή', () {
+      expect(at(DateTime(2027, 1, 14), [jan4, DateTime(2027, 1, 12)], [DateTime(2027, 1, 7)]), Urgency.postponed);
+    });
+    test('η αλλαγή ώρας δεν χάνει μέρα', () {
+      expect(at(DateTime(2027, 3, 31), [DateTime(2027, 3, 26)]), Urgency.urgent);
     });
   });
 
